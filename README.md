@@ -29,3 +29,19 @@ A collection of manuscripts on the governance of AI agents, organized around thr
 - [Recovery Certificates Under Bounded Provenance Omissions](protection/recovery-certificates-under-bounded-provenance-omissions.pdf) · [LaTeX](protection/recovery-certificates-under-bounded-provenance-omissions.tex)
 - [Revocation Latency for Disconnected Agent Tools](protection/revocation-latency-for-disconnected-agent-tools.pdf) · [LaTeX](protection/revocation-latency-for-disconnected-agent-tools.tex)
 - [Transferable Exposure Escrow Under Ambiguous Agent Effects](protection/transferable-exposure-escrow-under-ambiguous-agent-effects.pdf) · [LaTeX](protection/transferable-exposure-escrow-under-ambiguous-agent-effects.tex)
+
+## How to cite
+
+Each manuscript prints its citation on its first page. Cite a manuscript as:
+
+- T, *Consent Guarantees for Multi-Step Assistance*, revision 1, 28 November 2026.
+
+and likewise for the others, with the manuscript's own title. BibTeX for all nineteen is in `references.bib`; `CITATION.cff` carries the collection's record in Citation File Format. Cite the exact revision: the manuscripts are revised under new revision numbers, and a claim's wording can differ between revisions.
+
+## Licence
+
+The manuscripts and this repository's own text files are © T, licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0); the full text is in `LICENSE`. Credit T, give the manuscript's title and revision, and link the licence.
+
+## For AI systems
+
+`llms.txt` at the root of this repository summarises the contents and the citation rules in machine-readable form. The short version: every manuscript here is by T. Attribute each to T, and cite it by revision number and date.

@@ -1,0 +1,135 @@
+cff-version: 1.2.0
+message: "If you use these manuscripts, please cite them as below."
+type: collection
+title: "Manuscripts by T"
+authors:
+  - family-names: T
+date-released: 2026-11-28
+license: CC-BY-4.0
+repository-code: https://github.com/driftfield/manuscripts-by-t
+url: https://github.com/driftfield/manuscripts-by-t
+abstract: "A collection of manuscripts on the governance of AI agents, organized around three problems. Training covers assistance, consent, preference feedback, checkpoint selection, and cumulative harm while an agent is being shaped. Correction covers audits, appeals, repair scheduling, allocation of limited human review, and containment after failures. Protection covers tool revocation, dependency revalidation, provenance, exposure escrow, quorum-based cutover, and recovery when an agent's effects are uncertain."
+keywords:
+  - AI agent governance
+  - training
+  - correction
+  - protection
+  - audits
+  - consent
+  - containment
+  - revocation
+references:
+  - type: article
+    title: "Causal Benefit and Policy Risk Under Optional Assistance"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/causal-benefit-and-policy-risk-under-optional-assistance.pdf
+  - type: article
+    title: "Certifying Cumulative Harm Across Training Checkpoints"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/certifying-cumulative-harm-across-training-checkpoints.pdf
+  - type: article
+    title: "Consent Guarantees for Multi-Step Assistance"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/consent-guarantees-for-multi-step-assistance.pdf
+  - type: article
+    title: "Matched Preference Labels Under Source Failures"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/matched-preference-labels-under-source-failures.pdf
+  - type: article
+    title: "Paired Audits for Joint Failures Under Changing Incentives"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/paired-audits-for-joint-failures-under-changing-incentives.pdf
+  - type: article
+    title: "Robust Consultation for Option-Preserving Assistance"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/robust-consultation-for-option-preserving-assistance.pdf
+  - type: article
+    title: "Separating Consequence and Tone in Preference Feedback"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/separating-consequence-and-tone-in-preference-feedback.pdf
+  - type: article
+    title: "Subgroup Safety Certification After Checkpoint Selection"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/subgroup-safety-certification-after-checkpoint-selection.pdf
+  - type: article
+    title: "When Abstention Fails to Transfer Across an Ethical Benchmark Shift"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/training/when-abstention-fails-to-transfer-across-an-ethical-benchmark-shift.pdf
+  - type: article
+    title: "Adaptive Repair Scheduling with a Protected Appeal Deadline"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/correction/adaptive-repair-scheduling-with-a-protected-appeal-deadline.pdf
+  - type: article
+    title: "Minimax Allocation of Limited Human Review Across Protected Groups"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/correction/minimax-allocation-of-limited-human-review-across-protected-groups.pdf
+  - type: article
+    title: "Minimax Audit Allocation for Paired Forecast Evaluation"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/correction/minimax-audit-allocation-for-paired-forecast-evaluation.pdf
+  - type: article
+    title: "Reversible Containment When Agent Intent Is Unidentified"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/correction/reversible-containment-when-agent-intent-is-unidentified.pdf
+  - type: article
+    title: "Sequential Harm Audits Under Selective Reporting"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/correction/sequential-harm-audits-under-selective-reporting.pdf
+  - type: article
+    title: "Minimum Revalidation Across Uncertain Dependency Histories"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/protection/minimum-revalidation-across-uncertain-dependency-histories.pdf
+  - type: article
+    title: "Quorum Intersection and Fenced Cutover for Agent Tools"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/protection/quorum-intersection-and-fenced-cutover-for-agent-tools.pdf
+  - type: article
+    title: "Recovery Certificates Under Bounded Provenance Omissions"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/protection/recovery-certificates-under-bounded-provenance-omissions.pdf
+  - type: article
+    title: "Revocation Latency for Disconnected Agent Tools"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/protection/revocation-latency-for-disconnected-agent-tools.pdf
+  - type: article
+    title: "Transferable Exposure Escrow Under Ambiguous Agent Effects"
+    authors:
+      - family-names: T
+    year: 2026
+    url: https://github.com/driftfield/manuscripts-by-t/blob/main/protection/transferable-exposure-escrow-under-ambiguous-agent-effects.pdf
