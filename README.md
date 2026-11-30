@@ -1,7 +1,5 @@
 ![Manuscripts by T](banner.gif)
 
-*The banner is animated; the same animation at full quality is [banner.mp4](banner.mp4). A still version is [banner.png](banner.png).*
-
 # Manuscripts by T
 
 A collection of manuscripts on the governance of AI agents, organized around three problems. Training covers assistance, consent, preference feedback, checkpoint selection, and cumulative harm while an agent is being shaped. Correction covers audits, appeals, repair scheduling, allocation of limited human review, and containment after failures. Protection covers tool revocation, dependency revalidation, provenance, exposure escrow, quorum-based cutover, and recovery when an agent's effects are uncertain.
