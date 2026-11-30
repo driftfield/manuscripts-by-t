@@ -8,16 +8,18 @@ date-released: 2026-11-29
 license: CC-BY-4.0
 repository-code: https://github.com/driftfield/manuscripts-by-t
 url: https://github.com/driftfield/manuscripts-by-t
-abstract: "A collection of manuscripts on the governance of AI agents, organized around three problems. Training covers assistance, consent, preference feedback, checkpoint selection, and cumulative harm while an agent is being shaped. Correction covers audits, appeals, repair scheduling, allocation of limited human review, and containment after failures. Protection covers tool revocation, dependency revalidation, provenance, exposure escrow, quorum-based cutover, and recovery when an agent's effects are uncertain."
+abstract: "A collection of manuscripts on AI agent governance, AI safety, alignment, evaluation, and human oversight, organized around three problems. Training covers assistance, consent, preference feedback, checkpoint selection, and cumulative harm while an agent is being shaped. Correction covers audits, appeals, repair scheduling, allocation of limited human review, and containment after failures. Protection covers tool revocation, dependency revalidation, provenance, exposure escrow, quorum-based cutover, and recovery when an agent's effects are uncertain."
 keywords:
-  - AI agent governance
-  - training
-  - correction
-  - protection
-  - audits
-  - consent
-  - containment
-  - revocation
+  - AI agents
+  - AI safety
+  - AI alignment
+  - AI evaluation
+  - AI governance
+  - human oversight
+  - preference learning
+  - model auditing
+  - AI security
+  - formal verification
 references:
   - type: article
     title: "Causal Benefit and Policy Risk Under Optional Assistance"
