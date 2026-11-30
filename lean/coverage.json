@@ -264,13 +264,13 @@
    "pdf": "training/consent-guarantees-for-multi-step-assistance.pdf",
    "tex": "training/consent-guarantees-for-multi-step-assistance.tex",
    "proof": "ConsentGuarantees.lean",
-   "pdf_sha256": "3956309d853c7d9e00457f797bc8c34cd31f7d4e1abf2c495af8275e0c623e0c",
-   "tex_sha256": "1eca6c5858b27fa9f4cb86d91a74c13415c830a7a9bf136884ccbc5209e6c4ca",
+   "pdf_sha256": "d5160f644a6ee9d73f2d39608e1e71958da81d71d04857ad1414cc3b5622554d",
+   "tex_sha256": "774bc7674d99294299cca87e10c77b30f40510d96c5884843de5a1228397b7d9",
    "proof_sha256": "0317969d4a49db41f427e53ec15da69c4d50b8431fa46da0e222142655d662c9",
    "claims": [
     {
      "section": "Permission across a sequence of effects",
-     "tex_heading_line": 79,
+     "tex_heading_line": 80,
      "pdf_heading_page": 2,
      "declarations": [
       "ConsentGuarantees.deadline_plan_iff"

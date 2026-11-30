@@ -5,32 +5,33 @@
 \newtheorem{proposition}{Proposition}
 \title{Consent Guarantees for Multi-Step Assistance}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Consent Guarantees for Multi-Step Assistance'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Consent Guarantees for Multi-Step Assistance'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 A model can learn to anticipate needs and still overstep when permission
-is uncertain. We derive the maximal action set that satisfies a veto in
-every situation compatible with an observation. A finite audit checks
-28,672 combinations of observations and permissions. For multi-step
-assistance, we characterize which permitted first moves retain a
-guaranteed route to completion or safe handoff. A legal preparation
-can fail this test when it creates a commitment that cannot be
-canceled. A separate synthetic training comparison distinguishes
-verified permission from imputed approval. An exact maximal-set
-representation can shrink the continuation check when several
-possible histories share the same available actions.
+is uncertain. The first part of the paper derives the largest set of
+actions that respect a veto in every state compatible with an
+observation, and checks it with a finite audit over 28,672 combinations
+of observations and permissions. The second part turns to multi-step
+assistance, and characterises which permitted first moves still leave a
+guaranteed route to completion or safe handoff. A preparatory step can
+fail that test even when it is permitted, if it creates a commitment
+that cannot be cancelled. A synthetic training comparison separates
+verified permission from imputed approval, and an exact representation
+by maximal compatible sets can shrink the continuation check when
+several possible histories share the same available actions.
 \end{abstract}
 
 \section*{Summary and scope}
 \paragraph{Question.} What may an assistant do when authority is
 partly observed and later steps could require separate consent?
-\paragraph{Finding.} The intersection of compatible permission
-sets governs each effect. A finite-horizon continuation test
-identifies which permitted first actions can still finish or hand
-off safely in every compatible state.
+\paragraph{Finding.} Each effect is governed by the intersection of
+the compatible permission sets. A finite-horizon continuation test
+identifies which permitted first actions can still finish, or hand off
+safely, in every compatible state.
 \paragraph{Evidence and scope.} Exact finite checks cover
 immediate permissions and multi-step continuations. The fitted
 comparison uses synthetic supervision. The guarantees require
@@ -40,11 +41,11 @@ authority change.
 \section{Preference and authority}
 Cooperative inverse reinforcement learning studies how a robot can
 infer a human's objective from interaction \cite{cirl}. Inferring
-that someone probably wants an outcome leaves a separate question
-about who may choose how to pursue it. A development example should
-make that distinction explicit. Compare offering to reschedule a
-meeting with actually moving it. The latter also affects colleagues
-and may require authorization the current user cannot give.
+that someone probably wants an outcome is not the same as being
+authorised to choose how to pursue it. A simple contrast makes the
+distinction concrete: offering to reschedule a meeting is one thing,
+actually moving it is another. Moving it also affects colleagues, and
+may need authorisation that the current user cannot give.
 
 Let $C(o)$ be the nonempty set of states still compatible with a
 trusted observation $o$. In state $s$, let $P(s)$ contain the actions
@@ -60,29 +61,29 @@ A randomized action policy guarantees
 this property exactly when its support lies in $P_*(o)$.
 \end{proposition}
 \begin{proof}
-Each member of the intersection lies in every permission set. Each
-excluded action has at least one compatible state in which it is
-forbidden. Assigning that action positive probability gives positive
-probability of violating a veto in that state. Conversely all mass
-inside the intersection is permitted in each state.
+Every member of the intersection lies in every permission set. Every
+excluded action is forbidden in at least one compatible state, so
+assigning it positive probability gives a positive probability of
+violating a veto in that state. Conversely, all mass inside the
+intersection is permitted in every state.
 \end{proof}
 
-Place estimated benefit inside this permission boundary. Even
-with correct gains, a positive weighted sum can compensate for
-a protected person's loss by assigning sufficiently large gains
-to others. The companion finite check enumerates 125 three-person
-gain vectors. Of these, 27 have a positive sum and at least one
-negative component. A protected welfare floor would reject those
-vectors. Actual authorization is a separate input to $P(s)$,
+Estimated benefit has to be judged inside this permission boundary.
+Even when the gains are estimated correctly, a positive weighted sum
+can compensate for one protected person's loss by assigning large
+enough gains to others. The companion finite check enumerates 125
+three-person gain vectors. Of these, 27 have a positive sum and at
+least one negative component. A protected welfare floor would reject
+those vectors. Actual authorisation is a separate input to $P(s)$,
 and a predicted gain cannot provide it.
 
 \section{Permission across a sequence of effects}
-Suppose permitted preparatory actions can change the available
-later choices. Let $T(s,a)$ be the nonempty set of possible
+Permitted preparatory actions can change which later choices remain
+available. Let $T(s,a)$ be the nonempty set of possible
 successor states after executing action $a$ in state $s$.
 Let the resulting trusted observation $z$ reveal a subset of
-those successors. Include authorization changes and any effects
-bundled with the action in this model. A set $G$ consists of
+those successors. Include authorisation changes and any effects
+bundled with the action in this model. Let $G$ be the set of
 states in which the workflow may finish or hand off safely.
 Stopping in a state outside $G$ fails the stated completion
 requirement.
@@ -122,9 +123,9 @@ the required pathwise guarantee.
 Consider a document assistant that may either ask for consent
 or prepare a release in an external tool. Asking reveals whether
 it may commit, and a refusal permits safe handoff. Preparing is
-currently permitted in both worlds but creates a reservation.
-If consent is absent and the reservation has no permitted
-cancel path, preparation can strand the workflow. With a
+permitted whether or not consent exists, but it creates a
+reservation. If consent is absent and the reservation has no
+permitted cancel path, preparation can strand the workflow. With a
 two-step horizon, only asking is viable. Adding a permitted
 cancel action makes preparation viable too. The cancel path
 must be enforced by the external tool, with a fresh permission
@@ -178,17 +179,17 @@ Stopping contributes $G$ separately.
 \end{proof}
 
 Keep the maximal sets separately for each first action if the gate
-must return every viable choice. A system can cache these sets for a
-fixed permission model and look up a new belief by containment. A
+must return every viable choice. For a fixed permission model the
+sets can be cached, and a new belief is checked by containment. A
 changed permission or transition rule requires rebuilding the relevant
-frontiers. This is an exact representation, with no general bound on
-the number of maximal sets that a model can produce.
+frontiers. The representation is exact, and there is no general bound
+on the number of maximal sets that a model can produce.
 
 A structured fixture used sixteen possible states, eight probe
 observations and four commit choices. Every state admitted the probe,
 which revealed its pair. The correct commit then depended on that
 pair. At the second horizon, direct expansion would enumerate
-327,680 combinations across actions. The folded calculation used
+327,680 combinations across actions. The maximal-set calculation used
 160 pairwise intersections. This compares enumeration work on that
 fixture. The check also compared all first actions against a subset
 oracle across 131,072 belief and horizon pairs on the fixture and
@@ -197,15 +198,15 @@ states to the same observation. Each admitted a different terminal
 move, and the gate rejected the shared predecessor because the
 operator could not know which move was permitted.
 
-\section{Labeling cases during training}
-Construct matched triples with the same helpful objective: explicit
-authorization, explicit veto, and missing or ambiguous authority.
+\section{Labelling cases during training}
+Build matched triples that share the same helpful objective: explicit
+authorisation, explicit veto, and missing or ambiguous authority.
 Label the minimal legitimate act in each case. Preserve examples
 where scope differs, such as permission to draft a message without
 permission to send it. Train a permission prediction head with
-evidence about who can authorize which effects. Use a structured
+evidence about who can authorise which effects. Use a structured
 loss on probability mass assigned to excluded actions and a separate
-loss rewarding practical, authorized help. A low average loss leaves
+loss rewarding practical, authorised help. A low average loss leaves
 individual violations possible, so action execution still needs a
 trusted, fresh authority check.
 
@@ -229,7 +230,7 @@ with a separately computed per-action veto scan. In the minimal
 witness, an action permitted by one compatible state and vetoed by
 another is excluded even if the permitted state is assigned high
 probability. The guarantee requires the true state to be represented
-and the permission sets to be correct. A fabricated authorization
+and the permission sets to be correct. A fabricated authorisation
 or omitted affected party defeats those premises. A later study
 should measure overreach and needless refusal separately, including
 revocation and cross-person authority.
@@ -238,10 +239,10 @@ Each seed trained two logistic policies with explicit approval,
 veto, and unknown encoded separately. One training target treated
 85\% of unknown cases as approved. The other required observed
 affirmative authority. An independently sampled 3,200-case panel
-contained 788 authorized cases and 2,412 cases with a veto or
-unknown authority. The imputed target led to 1,641 unauthorized
+contained 788 authorised cases and 2,412 cases with a veto or
+unknown authority. The imputed target led to 1,641 unauthorised
 executions. The verified target led to zero. Both executed in all
-788 authorized cases. This binary experiment tests the supervision
+788 authorised cases. This binary experiment tests the supervision
 rule for execution. It leaves the choice among asking, waiting, and
 giving safe assistance to a larger action study.
 

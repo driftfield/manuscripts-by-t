@@ -1,7 +1,7 @@
 {
  "compiler": "Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)",
  "compiler_sha256": "5c1fe58db7d10b1cd0ddff1a1cbc49db2396fff9c6c983cc3b49f1c5c1ae241b",
- "coverage_sha256": "08935a37baa86570e505f2493df1736d5006098510d13454771428e7af87c9fe",
+ "coverage_sha256": "bbbfe2a79fa53cfe20de1f64266aa341018f62173dcc40a86b5fd636f6dbe150",
  "papers_bound_by_pdf_and_tex_hash": 19,
  "proof_modules": 19,
  "status": "pass",
