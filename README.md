@@ -30,6 +30,10 @@ A collection of manuscripts on the governance of AI agents, organized around thr
 - [Revocation Latency for Disconnected Agent Tools](protection/revocation-latency-for-disconnected-agent-tools.pdf) · [LaTeX](protection/revocation-latency-for-disconnected-agent-tools.tex)
 - [Transferable Exposure Escrow Under Ambiguous Agent Effects](protection/transferable-exposure-escrow-under-ambiguous-agent-effects.pdf) · [LaTeX](protection/transferable-exposure-escrow-under-ambiguous-agent-effects.tex)
 
+## Lean supplement
+
+The `lean/` directory holds a Lean 4 formalisation supplement: one module per manuscript, with 34 declarations checked by the Lean kernel (Lean 4.19.0). Each module is bound by SHA-256 to the PDF and LaTeX source of its manuscript in this repository. The proof map in `lean/README.md` states exactly which claims are checked; the remaining arguments in the manuscripts use written proofs. `lean/receipt.json` records the verification, and `lean/verify.py` replays it.
+
 ## How to cite
 
 Each manuscript prints its citation on its first page. Cite a manuscript as:
@@ -40,7 +44,7 @@ and likewise for the others, with the manuscript's own title. BibTeX for all nin
 
 ## Licence
 
-The manuscripts and this repository's own text files are © T, licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0); the full text is in `LICENSE`. Credit T, give the manuscript's title and revision, and link the licence.
+The manuscripts, the Lean sources in `lean/`, and this repository's own text files are © T, licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0); the full text is in `LICENSE`. Credit T, give the manuscript's title and revision, and link the licence.
 
 ## For AI systems
 

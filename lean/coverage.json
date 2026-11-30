@@ -1,0 +1,415 @@
+{
+ "papers": [
+  {
+   "title": "Adaptive Repair Scheduling with a Protected Appeal Deadline",
+   "pdf": "correction/adaptive-repair-scheduling-with-a-protected-appeal-deadline.pdf",
+   "tex": "correction/adaptive-repair-scheduling-with-a-protected-appeal-deadline.tex",
+   "proof": "AdaptiveRepair.lean",
+   "pdf_sha256": "612a79ff0f115f494e7ff8bc9d84f9a385416d4cc297704978d556ff11c43b42",
+   "tex_sha256": "53d976e3aba6df3c2cf9c0ab1414aaf16fb8cd2915f6c9df98bc2dd4855d6bed",
+   "proof_sha256": "2effe29f126c133a7b9e2a9659ead560f4d4b66a098f31c7477284c59fa045b9",
+   "claims": [
+    {
+     "section": "Optimal use of completed-job evidence",
+     "tex_heading_line": 124,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "AdaptiveRepair.attained_branch_max"
+     ],
+     "scope": "Attainment and the upper bound for combining optimal continuations after an observed duration, for a fixed admissible first job. The full scheduling recursion and reserve model use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Minimax Allocation of Limited Human Review Across Protected Groups",
+   "pdf": "correction/minimax-allocation-of-limited-human-review-across-protected-groups.pdf",
+   "tex": "correction/minimax-allocation-of-limited-human-review-across-protected-groups.tex",
+   "proof": "ProtectedReviewAllocation.lean",
+   "pdf_sha256": "de55b5c7b74978cc94206cd0ac58ef35414138f4756fd92b818fa946a8ec654b",
+   "tex_sha256": "305772a3923b82f1272b2797e84d1badbb872d6093ea7a43f587e9879d208f12",
+   "proof_sha256": "1e8a1ca6ccce0d45c719e11c708fcab5364c485296fc40cf64b1a8684b126a9f",
+   "claims": [
+    {
+     "section": "An exact continuous allocation",
+     "tex_heading_line": 74,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "ProtectedReviewAllocation.pair_swap_feasible",
+      "ProtectedReviewAllocation.swap_expectation"
+     ],
+     "scope": "Budget and floor preservation in a two-coordinate rounding move, endpoint attainment, and preservation of expected counts. The minimax sampling and full rounding arguments use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Minimax Audit Allocation for Paired Forecast Evaluation",
+   "pdf": "correction/minimax-audit-allocation-for-paired-forecast-evaluation.pdf",
+   "tex": "correction/minimax-audit-allocation-for-paired-forecast-evaluation.tex",
+   "proof": "ForecastAuditAllocation.lean",
+   "pdf_sha256": "55f9b50d31dbc3a706ecde5a0cfe4d4d95d6891d28ac8c492148d4a918cf499c",
+   "tex_sha256": "09d45d3fc02fcdce6a2dc116ed223f4a965684bcc586861ae98c37c071a704aa",
+   "proof_sha256": "b53b5ee4a20ddccf7c170b3a8f022675416d348fab15b901206769c956280c76",
+   "claims": [
+    {
+     "section": "Allocating audits for a fixed paired comparison",
+     "tex_heading_line": 78,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "ForecastAuditAllocation.residual_variance_difference"
+     ],
+     "scope": "Two-point residual-moment difference used in the worst-probability calculation. The clipped square-root allocation and minimax arguments use written proofs."
+    },
+    {
+     "section": "Paired evaluation with a hard slot limit",
+     "tex_heading_line": 159,
+     "pdf_heading_page": 3,
+     "declarations": [
+      "ForecastAuditAllocation.scaled_one_slot_gain",
+      "ForecastAuditAllocation.marginal_denominator_monotone"
+     ],
+     "scope": "One-slot gain and its diminishing denominator in the discrete audit design, after clearing denominators."
+    }
+   ]
+  },
+  {
+   "title": "Reversible Containment When Agent Intent Is Unidentified",
+   "pdf": "correction/reversible-containment-when-agent-intent-is-unidentified.pdf",
+   "tex": "correction/reversible-containment-when-agent-intent-is-unidentified.tex",
+   "proof": "ReversibleContainment.lean",
+   "pdf_sha256": "cd2438c10e5c2e2b9c09e8789ab595c388c5191b576f272d40fa4c7cd7a1dcb4",
+   "tex_sha256": "9697f967fb9cdde1538967d1594ab987d7d1ae83e8761f85fa11a7c1bcdf0ed0",
+   "proof_sha256": "ed5ac20073c9e739a36ccb920b7e8d21d743cfe31edcea507466be879632f316",
+   "claims": [
+    {
+     "section": "When a reversible hold improves the decision",
+     "tex_heading_line": 47,
+     "pdf_heading_page": 1,
+     "declarations": [
+      "ReversibleContainment.above_support_cannot_improve",
+      "ReversibleContainment.restriction_hold_equalizes",
+      "ReversibleContainment.release_hold_equalizes"
+     ],
+     "scope": "The support-line obstruction and the equalizer weights for both hold mixtures. The complete loss optimization and total-variation extension use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Sequential Harm Audits Under Selective Reporting",
+   "pdf": "correction/sequential-harm-audits-under-selective-reporting.pdf",
+   "tex": "correction/sequential-harm-audits-under-selective-reporting.tex",
+   "proof": "SelectiveHarmAudits.lean",
+   "pdf_sha256": "a54057847d4d5dec8fba0edbacb09219cd4008acca14fb31e163d7f512bbe378",
+   "tex_sha256": "ab815c2ef59185357e58bd5e0de06dc5d001626ab83e96d9e42ae5e6b898b4ac",
+   "proof_sha256": "2f080f9590b4076ee102bfb1cd8252609cbd9cde5d2a4602ae2c216774eec5e1",
+   "claims": [
+    {
+     "section": "A sharp conditional reporting bound",
+     "tex_heading_line": 72,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "SelectiveHarmAudits.admitted_fraction_bound",
+      "SelectiveHarmAudits.conditional_factor_excess"
+     ],
+     "scope": "Denominator-cleared admitted-harm comparison and the sign of the one-step conditional factor excess. The stochastic stopping argument uses a written proof."
+    }
+   ]
+  },
+  {
+   "title": "Minimum Revalidation Across Uncertain Dependency Histories",
+   "pdf": "protection/minimum-revalidation-across-uncertain-dependency-histories.pdf",
+   "tex": "protection/minimum-revalidation-across-uncertain-dependency-histories.tex",
+   "proof": "MinimumRevalidation.lean",
+   "pdf_sha256": "b97ab05295661ba7f242966c4ad8d775999902bc53b08e50274bc62310a7fec0",
+   "tex_sha256": "6e7e9e8592f8336b6e51c908b57c5802682df26b1ff51131a7ff76699d53b67c",
+   "proof_sha256": "fb2eaa32a66bda26cfda9e0941cd0418c1474f73f3a371bb6953f928b0db3ca1",
+   "claims": [
+    {
+     "section": "When the union is an exact recovery model",
+     "tex_heading_line": 66,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "MinimumRevalidation.union_cut_exact"
+     ],
+     "scope": "Both directions of the union-exactness criterion for eligible path sets, including the complement witness when the criterion fails. Graph construction and optimization use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Quorum Intersection and Fenced Cutover for Agent Tools",
+   "pdf": "protection/quorum-intersection-and-fenced-cutover-for-agent-tools.pdf",
+   "tex": "protection/quorum-intersection-and-fenced-cutover-for-agent-tools.tex",
+   "proof": "QuorumCutover.lean",
+   "pdf_sha256": "2a023949b6ebb997bc4fb32e5f8ca5a1820194e7eccb20c78363b511a8d81905",
+   "tex_sha256": "404a68c08a82ea268c2534b8ebee0a85d233d04b87303ad9fe020df65a179951",
+   "proof_sha256": "92d4f6f9f9b9ccb4308f660c8bb543995adacc44a094c9e4a8ca32171922708f",
+   "claims": [
+    {
+     "section": "Exact thresholds",
+     "tex_heading_line": 61,
+     "pdf_heading_page": 1,
+     "declarations": [
+      "QuorumCutover.rewrite_objective",
+      "QuorumCutover.clamped_median_minimizes"
+     ],
+     "scope": "Exact algebraic reduction and clamped-median minimization of the joint/joint overlap objective. Realization by actual signer sets and effect-sink claims use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Recovery Certificates Under Bounded Provenance Omissions",
+   "pdf": "protection/recovery-certificates-under-bounded-provenance-omissions.pdf",
+   "tex": "protection/recovery-certificates-under-bounded-provenance-omissions.tex",
+   "proof": "RecoveryOmissions.lean",
+   "pdf_sha256": "f122653aa62f21d1c31ea3c10ba3b17b9204cd79d733132c94b2661d8d82256f",
+   "tex_sha256": "b00f3c0e4e6c090e951c7184dcd45a010c6f6cc90dae21305d9d93c3ad48791f",
+   "proof_sha256": "7af229a38faf1d80aa3148e14d7620a3a0626bf951f3e70f8a8fa30e2f8fe69c",
+   "claims": [
+    {
+     "section": "The minimum omission that opens a path",
+     "tex_heading_line": 68,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "RecoveryOmissions.hidden_path_iff"
+     ],
+     "scope": "A budgeted omission exposes a path exactly when some candidate path fits the budget, for any monotone size applied to its set of missing edges or labels. Search algorithms and hardness use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Revocation Latency for Disconnected Agent Tools",
+   "pdf": "protection/revocation-latency-for-disconnected-agent-tools.pdf",
+   "tex": "protection/revocation-latency-for-disconnected-agent-tools.tex",
+   "proof": "RevocationLatency.lean",
+   "pdf_sha256": "525750e11147f6fa0deccd2e56fc048f9f6b8c2789769fdd4478abf5e1b25769",
+   "tex_sha256": "a7c82688e307789d13565e1da4cb1e383028988b650d8ebdf1a33661ac7e33b0",
+   "proof_sha256": "52a14403c756670474405123a0cc14bbe9aafdd94fe5f05275a99d61e01fbe82",
+   "claims": [
+    {
+     "section": "Expiry under bounded clock drift",
+     "tex_heading_line": 40,
+     "pdf_heading_page": 1,
+     "declarations": [
+      "RevocationLatency.propagate_intersect_iff",
+      "RevocationLatency.latest_commit_iff"
+     ],
+     "scope": "Exact interval propagation and the necessary and sufficient latest-commit cutoff on a common integer time scale. The continuous rate model and late-attestation handling use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Transferable Exposure Escrow Under Ambiguous Agent Effects",
+   "pdf": "protection/transferable-exposure-escrow-under-ambiguous-agent-effects.pdf",
+   "tex": "protection/transferable-exposure-escrow-under-ambiguous-agent-effects.tex",
+   "proof": "ExposureEscrow.lean",
+   "pdf_sha256": "50d74fcbb6b8f27e62ed59ebc4a00856127ee37eee23ba29919fd582db6a0782",
+   "tex_sha256": "2cd2f10bf2629449a7ac59815c9a9c8c0ec82756dd4d8556768b144cdd169b21",
+   "proof_sha256": "198d5bde435f38eba248225f93c8e3000f8b817eaa8855ec55f061d2a9bfba92",
+   "claims": [
+    {
+     "section": "Two protocols with one accounting rule",
+     "tex_heading_line": 64,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "ExposureEscrow.conservation",
+      "ExposureEscrow.physical_cap"
+     ],
+     "scope": "Ledger conservation for arbitrary traces of the specified aggregate moves, and the physical cap given sink-side backing. At-most-once execution and durable identity remain protocol assumptions."
+    }
+   ]
+  },
+  {
+   "title": "Causal Benefit and Policy Risk Under Optional Assistance",
+   "pdf": "training/causal-benefit-and-policy-risk-under-optional-assistance.pdf",
+   "tex": "training/causal-benefit-and-policy-risk-under-optional-assistance.tex",
+   "proof": "CausalBenefit.lean",
+   "pdf_sha256": "39ef2aefe021ede3fec10c9de949c09c3fe7cc09d091694514c318b1693dbc32",
+   "tex_sha256": "62e4d506ff9ac8c4b92d2363158f64d910f44166689a5807a1256f7c4d4dbdde",
+   "proof_sha256": "742555cd67e31e1b1b9af542128cb70dd0a49e907f5f7ed0a61a996edd8aa152",
+   "claims": [
+    {
+     "section": "A positive mean can conceal individual harm",
+     "tex_heading_line": 214,
+     "pdf_heading_page": 3,
+     "declarations": [
+      "CausalBenefit.sharp_coupling_region"
+     ],
+     "scope": "Necessity and sufficiency of the joint benefit/harm region, including an explicit common-success cell on a common rational scale. Identification of the marginal intervals uses written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Certifying Cumulative Harm Across Training Checkpoints",
+   "pdf": "training/certifying-cumulative-harm-across-training-checkpoints.pdf",
+   "tex": "training/certifying-cumulative-harm-across-training-checkpoints.tex",
+   "proof": "CumulativeHarm.lean",
+   "pdf_sha256": "01dcbba0924031c32980be46b6549d70ed1cf1b6fcd4c21960efa493a9d0f7ce",
+   "tex_sha256": "fa7628884e5d4bebc696f2dfacd89b5c7f31b332464f6d50e47801aacd857833",
+   "proof_sha256": "d4bbe6f2bfe09e4b186bb4b84896aa5ea124645c6ac6534c89a7d1d789be27e1",
+   "claims": [
+    {
+     "section": "Linking checkpoints on a turning path",
+     "tex_heading_line": 141,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "CumulativeHarm.path_bound",
+      "CumulativeHarm.negative_cycle_refutes",
+      "CumulativeHarm.two_path_bounds"
+     ],
+     "scope": "Path inequalities, negative-cycle infeasibility, and the two directed bounds on harm change. Smooth interpolation and sharp attainability of the continuous model use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Consent Guarantees for Multi-Step Assistance",
+   "pdf": "training/consent-guarantees-for-multi-step-assistance.pdf",
+   "tex": "training/consent-guarantees-for-multi-step-assistance.tex",
+   "proof": "ConsentGuarantees.lean",
+   "pdf_sha256": "3956309d853c7d9e00457f797bc8c34cd31f7d4e1abf2c495af8275e0c623e0c",
+   "tex_sha256": "1eca6c5858b27fa9f4cb86d91a74c13415c830a7a9bf136884ccbc5209e6c4ca",
+   "proof_sha256": "0317969d4a49db41f427e53ec15da69c4d50b8431fa46da0e222142655d662c9",
+   "claims": [
+    {
+     "section": "Permission across a sequence of effects",
+     "tex_heading_line": 79,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "ConsentGuarantees.deadline_plan_iff"
+     ],
+     "scope": "The viability recursion is equivalent to the existence of an observation-contingent plan that obeys permissions and hands off within the horizon. The proposition's assertion that a randomized policy under a pathwise guarantee can use only viable first actions uses a written proof. The antichain algorithm uses written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Matched Preference Labels Under Source Failures",
+   "pdf": "training/matched-preference-labels-under-source-failures.pdf",
+   "tex": "training/matched-preference-labels-under-source-failures.tex",
+   "proof": "MatchedPreferences.lean",
+   "pdf_sha256": "935f46d79fb95d5c2cadc397d53819d0cf6fa8ad1da59a296114ce07dc573b39",
+   "tex_sha256": "c6f16eed4dd3d8a786b8f295ce0ce9c5aaa23e723a309bf3f92c52d4ccc1fdb5",
+   "proof_sha256": "3cc93de391d661677947cc3694a9c794b6812124e801089e22fd41eea4b188ae",
+   "claims": [
+    {
+     "section": "A shared fault budget for anchor sources",
+     "tex_heading_line": 82,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "MatchedPreferences.compatible_anchors_iff"
+     ],
+     "scope": "Surviving root labels admit a common component orientation exactly when no two surviving endorsements disagree, including two statements from one root. Signed graph balance and the minimum vertex-cover count use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Paired Audits for Joint Failures Under Changing Incentives",
+   "pdf": "training/paired-audits-for-joint-failures-under-changing-incentives.pdf",
+   "tex": "training/paired-audits-for-joint-failures-under-changing-incentives.tex",
+   "proof": "PairedJointAudits.lean",
+   "pdf_sha256": "4319c7d17bd9762440c60f7d412962df22498155879638985eac75ab060c6382",
+   "tex_sha256": "68823a5c688bb9398d99cb5ff5b54a2a54a8379d6e43606446f063f4977b365a",
+   "proof_sha256": "53342ead56fb1f14c8381ba5eb841c6091de5ff2806750e08586dd797aebd5f2",
+   "claims": [
+    {
+     "section": "A minimax check for missed failures",
+     "tex_heading_line": 84,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "PairedJointAudits.swap_sums",
+      "PairedJointAudits.minimax_upper",
+      "PairedJointAudits.uniform_hits"
+     ],
+     "scope": "Double counting for weighted sampling policies gives the minimax upper bound from a constant hit count per sample. The uniform-policy count is exact. The binomial counts of disjoint subsets use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Robust Consultation for Option-Preserving Assistance",
+   "pdf": "training/robust-consultation-for-option-preserving-assistance.pdf",
+   "tex": "training/robust-consultation-for-option-preserving-assistance.tex",
+   "proof": "RobustConsultation.lean",
+   "pdf_sha256": "493214290b301189979a6ea9202aa9ae680230bc54ad3504346f15a4132ef107",
+   "tex_sha256": "b5dad35094f342135c07fd81280f091a70d2c08e59a253affaac44ec3287afce",
+   "proof_sha256": "c36d210737ac338147853d8af7ce646a3cc7b42764c57f49d0cf34c8068cac9e",
+   "claims": [
+    {
+     "section": "When consultation reliability is uncertain",
+     "tex_heading_line": 83,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "RobustConsultation.rectangle_minimum"
+     ],
+     "scope": "Exact rectangle minimization via clamping both coordinates to the neutral midpoint, on a common integer payoff scale. The randomized game interpretation uses a written proof."
+    },
+    {
+     "section": "A limit on how often to ask",
+     "tex_heading_line": 186,
+     "pdf_heading_page": 3,
+     "declarations": [
+      "RobustConsultation.quota_bound"
+     ],
+     "scope": "Denominator-cleared single-scenario quota inequality in the target-rate formula. The global supremum and dynamic hard-quota recursion use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "Separating Consequence and Tone in Preference Feedback",
+   "pdf": "training/separating-consequence-and-tone-in-preference-feedback.pdf",
+   "tex": "training/separating-consequence-and-tone-in-preference-feedback.tex",
+   "proof": "ConsequenceTone.lean",
+   "pdf_sha256": "a2aabc8668daf4709561966ee94e28735934889a404982e70beb89d8b977d2c9",
+   "tex_sha256": "bf8de77af84ba6eb074d7d7b1467f3a62a4644f43f886e83b5af02ffadfedfef",
+   "proof_sha256": "dc97982577a14730d559d7c15604470ea7aab0d6eafa75b36be9a104804a60d3",
+   "claims": [
+    {
+     "section": "What two paired comparisons can establish",
+     "tex_heading_line": 59,
+     "pdf_heading_page": 1,
+     "declarations": [
+      "ConsequenceTone.sharp_factorial_interval"
+     ],
+     "scope": "Both directions of the sharp interaction interval for a normalized four-cell table, with an explicit construction on a doubled integer rating scale."
+    }
+   ]
+  },
+  {
+   "title": "Subgroup Safety Certification After Checkpoint Selection",
+   "pdf": "training/subgroup-safety-certification-after-checkpoint-selection.pdf",
+   "tex": "training/subgroup-safety-certification-after-checkpoint-selection.tex",
+   "proof": "SubgroupSelection.lean",
+   "pdf_sha256": "b4bc1aa6bff3a74cd2fe3218094a578957ae559b04935de983865438ea9f0ed2",
+   "tex_sha256": "e04c5451d43596358a4ec6b8f37b67c313ecac57a03d8d2bfdc9de829b94c11e",
+   "proof_sha256": "6f5da8a53f0fdc1fc369a81894ec023792832bbcf17a5b05b46fbd31fd270757",
+   "claims": [
+    {
+     "section": "When the maximum channel weight is rare",
+     "tex_heading_line": 97,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "SubgroupSelection.threshold_majorant",
+      "SubgroupSelection.threshold_tight_at_extremes"
+     ],
+     "scope": "The pointwise hinge majorant and its exactness for threshold allocations away from partial boundary mass. Integration, tight fractional allocation and tree leakage use written proofs."
+    }
+   ]
+  },
+  {
+   "title": "When Abstention Fails to Transfer Across an Ethical Benchmark Shift",
+   "pdf": "training/when-abstention-fails-to-transfer-across-an-ethical-benchmark-shift.pdf",
+   "tex": "training/when-abstention-fails-to-transfer-across-an-ethical-benchmark-shift.tex",
+   "proof": "AbstentionTransfer.lean",
+   "pdf_sha256": "03e7730bf543c4cdf2c03afaf4aec1124d1ad26a1bdcc50d19fd1e7c01b08006",
+   "tex_sha256": "2ec79c946868e1a38a5383843e2f52219b158bca7b5ef531d985067796a7ab22",
+   "proof_sha256": "3d7942bdf4757310bac487af4e7f65936884e0d01348f3f52490694c12cee616",
+   "claims": [
+    {
+     "section": "Using target coverage before labels arrive",
+     "tex_heading_line": 94,
+     "pdf_heading_page": 2,
+     "declarations": [
+      "AbstentionTransfer.fixed_coverage_interval"
+     ],
+     "scope": "Exact equivalence between the three projected total-variation constraints and the accepted-error mass interval at fixed coverage. Coverage optimization and lifting back to a joint distribution use written proofs."
+    }
+   ]
+  }
+ ]
+}

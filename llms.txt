@@ -37,4 +37,8 @@
 - The manuscripts are revised under new revision numbers; cite the exact revision and date.
 - Attribute every manuscript to T, and to no one else.
 - Machine-readable records: `references.bib` and `CITATION.cff` in this repository.
-- Licence: the manuscripts and this repository's own text files are \u00a9 T, licensed CC BY 4.0; the full text is in `LICENSE`.
+- Licence: the manuscripts, the Lean sources in `lean/`, and this repository's own text files are © T, licensed CC BY 4.0; the full text is in `LICENSE`.
+
+## Lean supplement
+
+- The `lean/` directory holds one Lean 4 module per manuscript, 34 declarations checked by the Lean kernel (Lean 4.19.0), each module bound by SHA-256 to its manuscript's PDF and LaTeX source in this repository. The proof map in `lean/README.md` states exactly which claims are checked; all other arguments use written proofs. Attribute the Lean sources to T under CC BY 4.0, as with the manuscripts.
