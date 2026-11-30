@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Banner for the Manuscripts by T repo. Flat, typographic, drawn from
-the collection's own structure: three strata for the three problems
-(Training, Correction, Protection), each carrying the small nodes of
-individual manuscripts. Palette matches the paper figures."""
+"""Banner for the Manuscripts by T repo. Deliberately generic: no paper
+count and no cluster labels, so it stays true as the collection grows
+and widens. Three unlabelled strata of blocks suggest a body of work
+without enumerating it. Palette matches the paper figures."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -13,7 +13,7 @@ W, H = 1600, 520
 BG = "#0B1B29"
 INK = "#F2EDE4"
 MUTED = "#9FB4C4"
-BANDS = [("TRAINING", "#56B4E9", 9), ("CORRECTION", "#E69F00", 5), ("PROTECTION", "#009E73", 5)]
+BANDS = [("#56B4E9", 8), ("#E69F00", 6), ("#009E73", 7)]
 
 fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
@@ -30,13 +30,13 @@ for _ in range(130):
 ax.text(72, 356, "Manuscripts by T", color=INK, fontsize=49, fontweight="bold", va="center")
 ax.add_patch(plt.Rectangle((76, 292), 210, 5, color="#E69F00"))
 ax.text(74, 238, "The governance of AI agents", color=INK, fontsize=25, va="center")
-ax.text(74, 178, "Nineteen manuscripts · claims checked in Lean · CC BY 4.0",
+ax.text(74, 178, "Claims checked in Lean · CC BY 4.0",
         color=MUTED, fontsize=16.5, va="center")
 
 # strata bands on the right
-x0, x1 = 852, 1335
+x0, x1 = 852, 1470
 ys = [372, 262, 152]
-for (label, colour, count), y in zip(BANDS, ys):
+for (colour, count), y in zip(BANDS, ys):
     # segmented band: manuscript-sized blocks with gaps
     seg_w = (x1 - x0) / count
     for i in range(count):
@@ -45,8 +45,6 @@ for (label, colour, count), y in zip(BANDS, ys):
                      boxstyle="round,pad=0,rounding_size=7",
                      facecolor=colour, edgecolor="none", alpha=0.88))
     ax.plot([x0 - 26], [y], "o", color=colour, ms=9)
-    ax.text(x1 + 28, y, label, color=colour, fontsize=17.5, fontweight="bold",
-            va="center", ha="left")
 
 fig.savefig("/home/hatch/workspace/manuscripts-staging/banner.png")
 print("banner written")
