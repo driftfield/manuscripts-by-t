@@ -1,152 +1,152 @@
 {
- "compiler": "Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)",
- "compiler_sha256": "5c1fe58db7d10b1cd0ddff1a1cbc49db2396fff9c6c983cc3b49f1c5c1ae241b",
- "coverage_sha256": "bbbfe2a79fa53cfe20de1f64266aa341018f62173dcc40a86b5fd636f6dbe150",
- "papers_bound_by_pdf_and_tex_hash": 19,
- "proof_modules": 19,
- "status": "pass",
- "theorem_axioms": {
-  "AbstentionTransfer.fixed_coverage_interval": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "AdaptiveRepair.attained_branch_max": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "CausalBenefit.sharp_coupling_region": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "ConsentGuarantees.deadline_plan_iff": [
-   "Classical.choice"
-  ],
-  "ConsequenceTone.sharp_factorial_interval": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "CumulativeHarm.negative_cycle_refutes": [
-   "propext",
-   "Quot.sound"
-  ],
-  "CumulativeHarm.path_bound": [
-   "propext",
-   "Quot.sound"
-  ],
-  "CumulativeHarm.two_path_bounds": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "ExposureEscrow.conservation": [
-   "propext",
-   "Quot.sound"
-  ],
-  "ExposureEscrow.physical_cap": [
-   "propext",
-   "Quot.sound"
-  ],
-  "ForecastAuditAllocation.marginal_denominator_monotone": [],
-  "ForecastAuditAllocation.residual_variance_difference": [
-   "propext",
-   "Quot.sound"
-  ],
-  "ForecastAuditAllocation.scaled_one_slot_gain": [
-   "propext",
-   "Quot.sound"
-  ],
-  "MatchedPreferences.compatible_anchors_iff": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "MinimumRevalidation.union_cut_exact": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "PairedJointAudits.minimax_upper": [
-   "propext",
-   "Quot.sound"
-  ],
-  "PairedJointAudits.swap_sums": [
-   "propext",
-   "Quot.sound"
-  ],
-  "PairedJointAudits.uniform_hits": [
-   "propext"
-  ],
-  "ProtectedReviewAllocation.pair_swap_feasible": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "ProtectedReviewAllocation.swap_expectation": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "QuorumCutover.clamped_median_minimizes": [
-   "propext",
-   "Quot.sound"
-  ],
-  "QuorumCutover.rewrite_objective": [
-   "propext",
-   "Quot.sound"
-  ],
-  "RecoveryOmissions.hidden_path_iff": [],
-  "ReversibleContainment.above_support_cannot_improve": [
-   "propext",
-   "Quot.sound"
-  ],
-  "ReversibleContainment.release_hold_equalizes": [
-   "propext",
-   "Quot.sound"
-  ],
-  "ReversibleContainment.restriction_hold_equalizes": [
-   "propext",
-   "Quot.sound"
-  ],
-  "RevocationLatency.latest_commit_iff": [
-   "propext",
-   "Quot.sound"
-  ],
-  "RevocationLatency.propagate_intersect_iff": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "RobustConsultation.quota_bound": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "RobustConsultation.rectangle_minimum": [
-   "propext",
-   "Classical.choice",
-   "Quot.sound"
-  ],
-  "SelectiveHarmAudits.admitted_fraction_bound": [
-   "propext",
-   "Quot.sound"
-  ],
-  "SelectiveHarmAudits.conditional_factor_excess": [
-   "propext",
-   "Quot.sound"
-  ],
-  "SubgroupSelection.threshold_majorant": [
-   "propext",
-   "Quot.sound"
-  ],
-  "SubgroupSelection.threshold_tight_at_extremes": [
-   "propext",
-   "Quot.sound"
-  ]
- },
- "toolchain": "leanprover/lean4:v4.19.0",
- "note": "Variant prepared 2026-11-29: paper hashes rebound to the driftfield/manuscripts-by-t repo versions (rebuilt 2026-11-28, citation furniture added; text otherwise identical). Proof hashes and theorem_axioms unchanged from the original receipt; axiom sets re-verified by independent Lean 4.19.0 compiles. Also fixes the one disclosure gap found in the fidelity audit: the ConsentGuarantees scope sentence (coverage.json and README map) now names the proposition's randomized-policy assertion as written-proof."
+  "compiler": "Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)",
+  "compiler_sha256": "5c1fe58db7d10b1cd0ddff1a1cbc49db2396fff9c6c983cc3b49f1c5c1ae241b",
+  "coverage_sha256": "e56ec263a4ed96271434b0d547d54d0e5684a82777d0f9a5914c4be1b8aaf7c2",
+  "papers_bound_by_pdf_and_tex_hash": 19,
+  "proof_modules": 19,
+  "status": "pass",
+  "theorem_axioms": {
+    "AbstentionTransfer.fixed_coverage_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "AdaptiveRepair.attained_branch_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CausalBenefit.sharp_coupling_region": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ConsentGuarantees.deadline_plan_iff": [
+      "Classical.choice"
+    ],
+    "ConsequenceTone.sharp_factorial_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "CumulativeHarm.negative_cycle_refutes": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CumulativeHarm.path_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "CumulativeHarm.two_path_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ExposureEscrow.conservation": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ExposureEscrow.physical_cap": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ForecastAuditAllocation.marginal_denominator_monotone": [],
+    "ForecastAuditAllocation.residual_variance_difference": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ForecastAuditAllocation.scaled_one_slot_gain": [
+      "propext",
+      "Quot.sound"
+    ],
+    "MatchedPreferences.compatible_anchors_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "MinimumRevalidation.union_cut_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "PairedJointAudits.minimax_upper": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PairedJointAudits.swap_sums": [
+      "propext",
+      "Quot.sound"
+    ],
+    "PairedJointAudits.uniform_hits": [
+      "propext"
+    ],
+    "ProtectedReviewAllocation.pair_swap_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ProtectedReviewAllocation.swap_expectation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "QuorumCutover.clamped_median_minimizes": [
+      "propext",
+      "Quot.sound"
+    ],
+    "QuorumCutover.rewrite_objective": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RecoveryOmissions.hidden_path_iff": [],
+    "ReversibleContainment.above_support_cannot_improve": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ReversibleContainment.release_hold_equalizes": [
+      "propext",
+      "Quot.sound"
+    ],
+    "ReversibleContainment.restriction_hold_equalizes": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RevocationLatency.latest_commit_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "RevocationLatency.propagate_intersect_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "RobustConsultation.quota_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "RobustConsultation.rectangle_minimum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "SelectiveHarmAudits.admitted_fraction_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "SelectiveHarmAudits.conditional_factor_excess": [
+      "propext",
+      "Quot.sound"
+    ],
+    "SubgroupSelection.threshold_majorant": [
+      "propext",
+      "Quot.sound"
+    ],
+    "SubgroupSelection.threshold_tight_at_extremes": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "toolchain": "leanprover/lean4:v4.19.0",
+  "note": "Variant prepared 2026-11-29: paper hashes rebound to the driftfield/manuscripts-by-t repo versions (rebuilt 2026-11-28, citation furniture added; text otherwise identical). Proof hashes and theorem_axioms unchanged from the original receipt; axiom sets re-verified by independent Lean 4.19.0 compiles. Also fixes the one disclosure gap found in the fidelity audit: the ConsentGuarantees scope sentence (coverage.json and README map) now names the proposition's randomized-policy assertion as written-proof. Consent Guarantees was subsequently rebound to its revision-2 sample (29 November 2026, readability restructure with two figures); only that paper's hashes and heading coordinates changed."
 }
