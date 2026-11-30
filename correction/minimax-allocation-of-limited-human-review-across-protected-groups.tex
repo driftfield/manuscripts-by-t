@@ -1,23 +1,29 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Minimax Allocation of Limited Human Review Across Protected Groups}}
 \newtheorem{theorem}{Theorem}
 \title{Minimax Allocation of Limited Human Review Across Protected Groups}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Minimax Allocation of Limited Human Review Across Protected Groups'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Minimax Allocation of Limited Human Review Across Protected Groups'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A team auditing an agent has a fixed number of reviews and may not
 know which user group bears the harm. We derive the best worst-group
 detection probability for a finite audit with equal review costs.
 A continuous calculation is exact because the detection curves are
 concave and their fractional allocations admit budget-preserving
-randomization. The resulting plan satisfies integer review floors
+randomisation. The resulting plan satisfies integer review floors
 on every draw. Independent enumeration verifies 128 two-group
-instances, including cases where randomization improves on every
+instances, including cases where randomisation improves on every
 fixed allocation. We extend the result to imperfect review and
 derive the exact guarantee when miss events can be dependent.
 A bound on pairwise joint detections gives a sharp intermediate
@@ -38,6 +44,17 @@ groups, equal review costs and stated minimum harm counts.
 The imperfect-review extension also needs a lower sensitivity bound
 and a declared model for dependence between misses. Pairwise
 bounds can tighten the guarantee without assuming independence.
+\paragraph{How the paper proceeds.} Section 1 fixes the model:
+a fixed queue split into disjoint groups, one budget of reviews,
+and the worst-group detection objective. Section 2 proves that
+a continuous calculation gives the exact optimum and that
+dependent rounding implements it within budget on every draw.
+Section 3 shows where randomisation strictly improves on every
+fixed allocation. Section 4 allows reviews to miss harms, first
+under arbitrary dependence between misses and then under
+independence, and extracts a sharp intermediate guarantee from
+pairwise detection bounds. Section 5 marks where the model
+breaks: unequal review costs and overlapping groups.
 
 \section{One budget and several places to look}
 A service can audit a scheduling or eligibility agent only after
@@ -48,17 +65,19 @@ a group. A separate minimum review count can guarantee that each
 group receives attention, but equal counts do not imply equal
 chances of finding harm.
 
-Partition a fixed queue into disjoint strata $g=1,\ldots,G$ with
-$n_g$ cases. Every review costs one slot and observes a binary harm
+The queue is partitioned into disjoint strata $g=1,\ldots,G$,
+with $n_g$ cases per stratum. Every review costs one slot and
+observes a binary harm
 label. The unknown affected stratum contains at least $h_g\ge1$
 harmed cases if it is affected. Their positions are unknown, and
 the reviewer has no reliable case-level signal about them before
 inspection. There are $B$ slots and integer floors $a_g$, with
-$0\le a_g\le n_g$ and $\sum_g a_g\le B$. Allocate without replacing
-a reviewed case. The objective is to maximize the lowest probability
+$0\le a_g\le n_g$ and $\sum_g a_g\le B$. Reviews are allocated
+without replacement: a reviewed case is not reviewed again.
+The objective is to maximise the lowest probability
 of detecting at least one harm when the affected stratum is chosen
 adversarially. Additional affected strata can only help the detection
-probability of a fixed randomized allocation.
+probability of a fixed randomised allocation.
 
 For a uniform sample of $b$ cases in stratum $g$, the detection
 probability at its minimum harm count is
@@ -66,12 +85,21 @@ probability at its minimum harm count is
 f_g(b)=1-\frac{\binom{n_g-h_g}{b}}{\binom{n_g}{b}},
 \]
 where the numerator is zero if too few unharmed cases remain.
-Let $\bar f_g$ interpolate $f_g$ linearly between adjacent
+The curve $\bar f_g$ interpolates $f_g$ linearly between adjacent
 integers. The result below relies on the equal slot cost and on
 that interpolation, rather than on replacing finite sampling
 by independent draws with replacement.
 
 \section{An exact continuous allocation}
+The continuous relaxation is the natural first attempt: allow
+fractional review counts, maximise the lowest interpolated
+detection probability, and check whether rounding back to
+integers costs anything. The theorem below says it costs
+nothing. The fractional optimum equals the best worst-stratum
+detection probability over all randomised audit designs,
+adaptive ones included, and dependent rounding turns any
+fractional maximiser into an integer design that respects
+every floor and the total budget on every draw.
 \begin{theorem}
 The best worst-stratum detection probability over all randomized
 audit designs is
@@ -134,18 +162,65 @@ $b_g$ takes only the two integers adjacent to $x_g$.
 Larger harmed sets have at least that probability.
 \end{proof}
 
+The content of the theorem is that the fractional calculation
+loses nothing. No randomised design can guarantee more in the
+worst stratum, because adaptivity cannot improve the event of
+the first detection and concavity caps what a random integer
+count delivers on average. Every fractional maximiser,
+conversely, is the vector of expected counts of an integer
+design that satisfies all floors and the budget in every
+realisation, and whose worst-case detection probability in
+each group equals the interpolated value at the fractional
+count.
+
 A target probability $q$ is feasible if the sum of the smallest
 $x_g$ with $\bar f_g(x_g)\ge q$ and $x_g\ge a_g$ is at most $B$.
-This gives a scalar search. Each inverse curve is piecewise
+This gives a scalar search (Figure~\ref{fig:equalise}). Each inverse curve is piecewise
 linear. For rational finite data, finding the breakpoint interval
 that contains the target and interpolating gives the exact
 optimum.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=3.9cm]
+  \draw[->,black!70] (0,0) -- (6.5,0);
+  \draw[->,black!70] (0,0) -- (0,1.08);
+  \node[anchor=north] at (3.1,-0.20) {\small reviews allocated to the group};
+  \node[rotate=90,anchor=south] at (-0.62,0.5) {\small worst-case detection probability};
+  \draw[dashed,inkblue] (0,0.66) -- (6.3,0.66);
+  \node[anchor=east,inkblue] at (-0.08,0.66) {\small $q$};
+  \draw[thick,safeblue] (0,0) -- (1,0.45) -- (2,0.70) -- (3,0.85) -- (4,0.93) -- (5,0.97) -- (6,0.99);
+  \draw[thick,paperorange] (0,0) -- (1,0.18) -- (2,0.33) -- (3,0.46) -- (4,0.57) -- (5,0.66) -- (6,0.74);
+  \node[safeblue] at (3.45,1.01) {\small $\bar f_1$};
+  \node[paperorange] at (4.35,0.38) {\small $\bar f_2$};
+  \fill[inkblue] (1.84,0.66) circle (1.8pt);
+  \fill[inkblue] (5,0.66) circle (1.8pt);
+  \draw[dashed,black!45] (1.84,0.66) -- (1.84,0);
+  \draw[dashed,black!45] (5,0.66) -- (5,0);
+  \node[anchor=north] at (1.84,-0.04) {\small $x_1$};
+  \node[anchor=north] at (5,-0.04) {\small $x_2$};
+\end{tikzpicture}
+\caption{Equalising the interpolated detection curves. Each
+curve is one group's interpolated detection probability against
+the reviews it receives; both are concave, so the cheapest way
+to guarantee a common level $q$ in every group is to read off
+the smallest allocation at which each curve reaches $q$. The
+optimum of the first theorem is the largest level whose
+required allocations fit the budget.}
+\label{fig:equalise}
+\end{figure}
+
 \section{Where randomization helps}
+Randomisation does more than make the rounding work. On the
+examples of this section, a randomised design guarantees
+detection that no fixed allocation of the same budget can
+match, and the enumerated fixtures show the gap is common
+rather than exceptional.
 With one slot and two groups of ten, one harmed case in
 the affected group, and no floors, every fixed allocation
-leaves one group unchecked. Choose each group with probability
-one half. Each has detection probability $1/20$ in its worst
+leaves one group unchecked. Choosing each group with probability
+one half instead gives each group a detection probability
+of $1/20$ in its worst
 placement. This is a guarantee averaged over the audit draw,
 so it does not guarantee that both groups are reviewed on that
 draw. Positive floors are the way to impose that separate
@@ -166,14 +241,17 @@ two-group enumeration of all feasible allocations and their
 line-segment mixtures. In the plane, an optimum of the smaller
 coordinate over the convex hull is attained at a vertex or on
 an edge, so that oracle is exact. All 128 optima agree.
-Randomization strictly improves the fixed allocation in 30
+Randomisation strictly improves the fixed allocation in 30
 cases, with a largest gap of $2/5$. An independent interval
 calculation checks budgets, floors, marginals and achieved
 detection on 128 additional three-group cases. These synthetic
 counts describe the fixed experiment design.
 
 \section{Imperfect reviews and shared misses}
-An inspection can miss a real harm. Suppose each harmed case in
+The model so far treats a review of a harmed case as a certain
+detection. This section removes that assumption, and the
+guarantee has to be rebuilt around the possibility of a miss.
+Suppose each harmed case in
 group $g$ has a latent binary mark indicating whether a review
 would detect it. The mark law is fixed with the harm placement
 before the audit's sampling coins. Clean cases never raise a hit.
@@ -222,6 +300,18 @@ $f_g$, and the second is a mixture of finite-population curves.
 Jensen's inequality and the original rounding proof apply.
 \end{proof}
 
+The replacement is the whole content of the extension. When
+nothing is assumed about how misses in a group are related,
+the only safe correction is to scale each group's detection
+curve down by its sensitivity floor: a shared blind spot can
+hide every harmed case behind the same failure, so no better
+guarantee survives. When misses are independent, the
+correction is instead the exact average over the random number
+of detectable harmed cases. In both regimes the interpolated
+replacement curve feeds the same allocation and rounding
+machinery as before, so the budget and floor guarantees carry
+over unchanged.
+
 The shared-miss model caps guaranteed detection at $s_g$ even
 after reviewing the entire group. With independent marks the
 cap is $1-(1-s_g)^{h_g}$. The scalar allocation search therefore
@@ -229,9 +319,32 @@ starts with the smallest group cap as its upper endpoint.
 In a fixture with group sizes 16 and 10, minimum harm counts
 five and three, sensitivities $1/2$ and $3/4$, and ten review
 slots, the optimal guaranteed detection is $0.4882$ under
-arbitrary dependence and $0.6744$ under independence. The
+arbitrary dependence and $0.6744$ under independence
+(Figure~\ref{fig:missbars}). The
 first group receives about $7.328$ expected reviews in the
 dependence-robust design and $6.119$ in the independent design.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=7.4cm,y=1cm]
+  \draw[->,black!70] (0,0) -- (1.06,0);
+  \node[anchor=north] at (0.5,-0.22) {\small guaranteed detection probability};
+  \fill[danger!75] (0,1.55) rectangle (0.4882,2.0);
+  \fill[papergreen!80] (0,0.55) rectangle (0.6744,1.0);
+  \node[anchor=east] at (-0.02,1.78) {\small arbitrary dependence};
+  \node[anchor=east] at (-0.02,0.78) {\small independent marks};
+  \node[anchor=west] at (0.50,1.78) {\small $0.4882$};
+  \node[anchor=west] at (0.69,0.78) {\small $0.6744$};
+  \draw[dashed,black!45] (0.4882,0) -- (0.4882,2.0);
+\end{tikzpicture}
+\caption{The fixture of the fourth section under the two mark
+regimes: group sizes 16 and 10, minimum harm counts five and
+three, sensitivities $1/2$ and $3/4$, ten review slots.
+Arbitrary dependence between misses holds the guarantee to
+$0.4882$; independence raises it to $0.6744$. The gap between
+the bars is what a shared blind spot can cost.}
+\label{fig:missbars}
+\end{figure}
 
 The verifier checks 1,980 joint-law and slot-count combinations
 on one five-case queue. Explicit mark and sample enumeration
@@ -242,6 +355,12 @@ the stated models. Estimating sensitivity and testing for common
 misses require data from the proposed review process.
 
 \subsection{What pairwise detection evidence can buy}
+Between the two extremes of the previous section lies the
+information an audit can actually collect: how often pairs of
+harmed cases are detected together. This subsection shows
+that a marginal floor and a pairwise cap, with no further
+assumption about the joint law of the marks, already
+determine a sharp detection guarantee.
 Suppose each harmed case is detectable with probability at least
 $s>0$, and each pair is jointly detectable with probability at
 most $u$. These are bounds for a fixed harm placement, with the
@@ -310,8 +429,17 @@ placement and no-hit argument from the first theorem gives the
 matching minimax allocation bound.
 \end{proof}
 
+Feasibility of the marginal and pairwise bounds is a single
+sign check, and when they are feasible, one explicit
+distribution of the number of detectable cases is least
+favourable at every sample size simultaneously. The detection
+curve it induces is therefore sharp rather than merely safe,
+and it can replace the perfect-review curve in the allocation
+theorem, which is what makes pairwise evidence from past
+audits usable when planning the next one.
+
 With three harmed cases, $s=1/2$ and $u=1/4$ give $t=2$. The
-least favorable law has two marks with probability $3/4$ and
+least favourable law has two marks with probability $3/4$ and
 zero marks otherwise. A full review therefore guarantees detection
 with probability $3/4$. The corresponding guarantees are $1/2$
 under unrestricted dependence and $7/8$ under independence.
@@ -333,7 +461,7 @@ Unequal review costs can invalidate the interpolation. For
 example, let there be one case per group, review costs two and
 one, and budget one. A fractional calculation with expected
 counts $(1/3,1/3)$ satisfies the expected budget but no feasible
-realization can inspect the first group. Its worst-group
+realisation can inspect the first group. Its worst-group
 detection probability is zero. In that setting a mixed strategy
 must be supported on actually feasible cost allocations.
 Overlapping group membership also changes the feasible set
@@ -343,10 +471,10 @@ A prospective audit should preregister group definitions,
 actual slot costs, and the harm counts for which it reports
 power. The method can balance scarce review effort for an
 agent's decisions, while a reliable predictor, variable review
-duration, or false positive labels would change the optimization.
+duration, or false positive labels would change the optimisation.
 When review sensitivity depends on assignments or on prior
 reviews, evaluate that process before adopting either mark law.
-Report the realized allocation, the audit design's detection
+Report the realised allocation, the audit design's detection
 probability, and any failed coverage floors as separate facts.
 
 \paragraph{Review status.} Independent manuscript review is pending.

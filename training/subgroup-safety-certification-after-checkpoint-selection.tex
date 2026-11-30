@@ -1,19 +1,25 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Subgroup Safety Certification After Checkpoint Selection}}
 \newtheorem{theorem}{Theorem}
 \title{Subgroup Safety Certification After Checkpoint Selection}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Subgroup Safety Certification After Checkpoint Selection'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Subgroup Safety Certification After Checkpoint Selection'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A release cohort loses statistical force when its results guide checkpoint
 selection. We combine paired sequential tests for subgroup safety with a
 false-promotion bound that accounts for reuse of the cohort. The fixed
-checkpoint error depends on the subgroup claim being made. The additional
+checkpoint error depends on the subgroup claim being made, and the additional
 error depends on maximal leakage through the selection channel. For
 adaptive binary feedback with declared fidelities, a backward recursion
 bounds the leakage of the final decision, accounting for early stopping
@@ -37,6 +43,17 @@ and arithmetic checks are exact. Paired tests require a conditional
 mean assumption for each unsafe group. Selection accounting requires
 every cohort-derived input, including timing or stop decisions if they
 reveal information. The numerical examples use synthetic data.
+\paragraph{How the paper proceeds.} Section 1 sets up the
+shared-cohort problem: a release sample that also guides checkpoint
+choice. Section 2 bounds the false-promotion probability of the
+selected checkpoint, and sharpens the bound when the largest channel
+weights are rare. Section 3 bounds the leakage of a sequence of
+noisy one-bit replies. Section 4 tightens the bound for an adaptive
+selection tree that stops early or merges leaves. Section 5 derives
+the fixed-candidate bound for each claim a release can assert,
+including the paired test and sampling without replacement.
+Section 6 shows the leakage charge cannot be reduced in general.
+Section 7 states an auditable release protocol.
 
 \section{A release test that talks to training}
 Suppose a team trains an assistant to respect a person's veto and tests
@@ -54,6 +71,11 @@ effect of feedback on the final chosen checkpoint from that of
 feedback visible in a longer development transcript.
 
 \section{Risk of a false promotion}
+This section prices the dependence created in Section 1: it
+bounds the probability that selection promotes a checkpoint which
+the release sample would falsely pass, and expresses the charge
+through how strongly the sample can move the selection.
+
 Let $S$ denote the release sample and $C$ the final selected checkpoint,
 including any test configuration chosen alongside it. Assume finite
 output and sample spaces. All randomness independent of $S$ may be
@@ -83,6 +105,12 @@ Partition the event by the selected output. Each summand is
 \]
 Summing proves both statements.
 \end{proof}
+
+Selection therefore inflates the fixed-candidate guarantee by a
+leakage factor: each candidate contributes its false-pass allowance
+weighted by the largest probability with which any one sample can
+select it, and when the allowance is uniform the factor is the
+maximal leakage of the channel itself.
 
 If $C$ is computed from transcript $T$ and independent randomness, then
 $L(C\mid S)\le L(T\mid S)$. For a fixed conditional law
@@ -128,6 +156,13 @@ independently, since the model imposes only the separate
 false-pass budgets. The selected output events are disjoint.
 \end{proof}
 
+When the sample law is known, a candidate need not be charged at
+its maximum selection weight on every sample: the sharp charge
+balances an allowance spent at a chosen threshold against the
+expected excess of the selection probability above that threshold,
+and it covers deterministic false-pass events as well as
+fractional ones.
+
 For an uncertain law, suppose $\mathrm{TV}(\mu,\mu_0)\le\varepsilon$
 and the fixed-output error budgets hold under the actual law.
 For thresholds $t_c$, let $\Phi(s)=\sum_c(K_c(s)-t_c)_+$.
@@ -142,7 +177,7 @@ $\varepsilon$ and can increase the result by at most the stated
 range times that mass. This calculation needs the same conditional
 channel on the declared support and a justified bound on law drift.
 
-For example, let $S$ be uniform on eight samples. For one of two
+For example, let $S$ be uniform on eight samples (Figure~\ref{fig:channel}). For one of two
 checkpoints, the selection probability is $7/8$ on one sample,
 $1/8$ on another, and $1/2$ on the other six. The other checkpoint
 gets the complementary probability. With $p_c=1/4$ for each,
@@ -154,7 +189,44 @@ The verifier matched 288 column optimizations against exhaustive
 subatom selection and compared the sensitivity example across
 57 nominal or one-unit-shift laws.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=4.2cm]
+  \foreach \p/\lab in {0.875/1, 0.125/2, 0.5/3, 0.5/4, 0.5/5, 0.5/6, 0.5/7, 0.5/8} {
+    \pgfmathsetmacro{\x}{\lab-1}
+    \fill[safeblue!55] (\x+0.14,0) rectangle (\x+0.86,\p);
+    \fill[paperorange!45] (\x+0.14,\p) rectangle (\x+0.86,1);
+    \node at (\x+0.5,-0.1) {\small \lab};
+  }
+  \draw[black!70] (-0.1,0) -- (8.1,0);
+  \draw[black!70] (-0.1,1) -- (8.1,1);
+  \draw[danger, dashed, thick] (-0.1,0.875) -- (8.1,0.875);
+  \node[anchor=east] at (-0.2,0.875) {$7/8$};
+  \node[anchor=east] at (-0.2,1) {$1$};
+  \node[anchor=east] at (-0.2,0) {$0$};
+  \fill[safeblue!55] (0,-0.3) rectangle (0.3,-0.21);
+  \node[anchor=west] at (0.4,-0.255) {\small first checkpoint};
+  \fill[paperorange!45] (3.2,-0.3) rectangle (3.5,-0.21);
+  \node[anchor=west] at (3.6,-0.255) {\small second checkpoint};
+\end{tikzpicture}
+\caption{Selection probabilities for two checkpoints over the
+eight equally likely samples of the example in this section.
+Each column is one sample; blue is the probability of selecting
+the first checkpoint and orange the second. The dashed line
+marks the maximum channel weight $7/8$, which each checkpoint
+attains on a single sample only. Because the maximum is rare,
+the maximum-weight bound $7/16$ overstates the cost: the sharp
+bound of the second theorem gives $11/32$.}
+\label{fig:channel}
+\end{figure}
+
 \section{Budgeting repeated randomized replies}
+The bound of Section 2 is stated in terms of the leakage of the
+feedback channel, whose size still has to be bounded for the
+channel actually in use. This section treats a sequence of noisy
+one-bit replies and bounds the leakage by a product over the
+replies, each factor twice that reply's declared fidelity.
+
 Suppose response $i$ gives one bit. Conditional on any reachable
 history, a deterministic query about $S$ has a binary answer, and
 the mechanism returns the correct bit with probability $\lambda_i$
@@ -203,11 +275,17 @@ probability zero contributes zero. Backward induction bounds
 the two child probabilities by their envelopes. The largest
 allowed weight on the larger envelope is $\lambda_h$, proving
 the stated bound. With all truth assignments available, for
-each target $c$ choose a sample with the truth bit favoring
+each target $c$ choose a sample with the truth bit favouring
 the larger child envelope at every node. Fresh response coins
-then attain $F_c(r)$. The maximizing sample can vary with $c$.
+then attain $F_c(r)$. The maximising sample can vary with $c$.
 \end{proof}
-For example, ask for bit $x$ at fidelity $3/4$. A zero response
+
+Running the recursion from the leaves to the root therefore
+bounds the leakage of the whole adaptive protocol by the sum of
+the root values, one per candidate, and the bound is attained
+when the samples realise every combination of the tree's query
+answers.
+For example, ask for bit $x$ at fidelity $3/4$ (Figure~\ref{fig:tree}). A zero response
 selects checkpoint zero immediately. A one response leads to a
 perfect report of bit $y$, which selects checkpoint $y$. The
 depth-based bound is $3$. With all four truth pairs possible,
@@ -219,7 +297,38 @@ under full truth support. Merging outputs strictly decreased
 the multiplier in 2,924 configurations. Restricting support
 to even-parity truth assignments reduced it further in 48.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  box/.style={draw, rounded corners=2pt, inner sep=4pt, align=center, fill=inkblue!8},
+  leaf/.style={draw=inkblue, fill=safeblue!12, inner sep=4pt, align=center}]
+  \node[box] (root) at (0,0) {bit $x$\\ fidelity $3/4$};
+  \node[leaf] (l0) at (-2.8,-2.0) {checkpoint 0};
+  \node[box] (y) at (2.8,-2.0) {bit $y$\\ perfect report};
+  \node[leaf] (l1) at (0.9,-4.0) {checkpoint 0};
+  \node[leaf] (l2) at (4.7,-4.0) {checkpoint 1};
+  \draw (root) -- (l0) node[midway, above left] {\small zero};
+  \draw (root) -- (y) node[midway, above right] {\small one};
+  \draw (y) -- (l1) node[midway, above left] {\small zero};
+  \draw (y) -- (l2) node[midway, above right] {\small one};
+\end{tikzpicture}
+\caption{The worked example of this section. A zero response to
+the first query selects checkpoint zero immediately; a one
+response leads to a perfect report of the second bit, which
+selects the checkpoint it names. Two leaves select checkpoint
+zero, and merging them is what reduces the leakage bound from
+the depth bound $3$, and the transcript bound $9/4$, to
+$L(C\mid S)=7/4$.}
+\label{fig:tree}
+\end{figure}
+
 \section{Charging for the claim the release makes}
+The selection results so far multiply a fixed-candidate error
+bound, and that bound depends on what the release asserts. This
+section derives it for the claims a release can make, and gives
+the paired sequential test that supplies it when cases arrive
+over time.
+
 Suppose a fixed candidate must pass all $G$ declared groups.
 If it is unsafe for even one group, a false release implies a
 false pass in that particular group. With a group error bound
@@ -261,6 +370,11 @@ groups, provided each conditional mean assumption is justified under
 the filtration its test uses.
 
 \subsection{Testing a fixed cohort without replacement}
+The paired test above takes the conditional mean of each new
+case as given. When the cases are a fixed cohort examined without
+replacement, the draws already seen change the mean of those
+remaining, and the test needs the corrected bound derived here.
+
 Suppose the $N$ paired differences for a fixed group and checkpoint
 form a finite population with mean at least $\delta$ under the unsafe
 null. The test sees a uniformly random order. After $t-1$ draws let
@@ -345,10 +459,16 @@ checkpoints requires declaring a larger error family or budgeting
 each release separately.
 
 \section{When the leakage charge is necessary}
+The multiplier of Section 2 could in principle overcharge.
+This section gives finite fixtures in which it is attained
+exactly, first for the channel bound alone and then jointly with
+the group-claim factor of Section 5, so no smaller general charge
+exists.
+
 Take $S$ uniform on the $2^d$ binary strings and one candidate for
 each string. Candidate $c$ passes only when $S=c$. Every fixed
 candidate has pass probability $2^{-d}$. Reveal each bit through
-independent randomized response with fidelity $\lambda$. Choose
+independent randomised response with fidelity $\lambda$. Choose
 the returned string as the candidate. The pass probability is
 $\lambda^d$, and the channel has $L=(2\lambda)^d$, so the uniform
 bound is exact. This is a finite adversarial fixture for a release
@@ -365,7 +485,7 @@ three sample-size thresholds and the failure at one fewer case.
 
 Both multipliers can be attained in a joint fixture. Take $S=(X,U)$,
 where $X$ is a uniform three-bit string and $U$ is independently
-uniform on eight atoms. Select $C$ by randomized response on $X$.
+uniform on eight atoms. Select $C$ by randomised response on $X$.
 For each fixed candidate $c$, let $k-1$ safe groups always pass.
 Each of the remaining $G-k+1\le8$ unsafe groups passes only when
 $X=c$ and $U$ lies at its distinct assigned atom. Each unsafe
@@ -381,11 +501,11 @@ release thresholds and response fidelities. The fixture establishes
 sharpness for the abstract event and channel bounds.
 
 \section{An auditable release protocol}
-Bind the cohort, violation rubric, tested slices, response
-mechanism, and a maximum of four queries before the team starts
-iterating. Offer coarse diagnostic bits through the measured
-channel and reserve detailed failure analysis for a separate
-development set. Keep terminal release flags inside the same
+The protocol binds the cohort, violation rubric, tested slices,
+response mechanism, and a maximum of four queries before the team
+starts iterating. Coarse diagnostic bits go through the measured
+channel, and detailed failure analysis is reserved for a separate
+development set. Terminal release flags stay inside the same
 accounting if any subsequent checkpoint can react to them.
 A prospective comparison should measure severe violations,
 useful help, false holds, and reviewer time at the same declared

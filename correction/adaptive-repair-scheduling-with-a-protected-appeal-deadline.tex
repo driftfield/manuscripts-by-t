@@ -1,26 +1,32 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Adaptive Repair Scheduling with a Protected Appeal Deadline}}
 \newtheorem{theorem}{Theorem}
 \title{Adaptive Repair Scheduling with a Protected Appeal Deadline}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Adaptive Repair Scheduling with a Protected Appeal Deadline'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Adaptive Repair Scheduling with a Protected Appeal Deadline'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 An incident desk can attempt optional repairs while a human appeal
 is pending, provided the repairs leave enough time for the appeal
 in every compatible duration scenario. For one worker and available
 nonpreemptive jobs, we give an exact test for starting a repair and
 a deadline-prefix version for several appeals. For one appeal, a
-finite policy uses observed job durations to maximize expected
+finite policy uses observed job durations to maximise expected
 benefit under a given prior, or worst-scenario expected benefit
 without one. Exact checks on
 synthetic queues compare adaptive policies with fixed schedules and
 show how separate worst-case durations can rule out a feasible repair.
-The guarantee requires the realized durations to fit the declared
+The guarantee requires the realised durations to fit the declared
 scenario set.
 \end{abstract}
 
@@ -31,14 +37,28 @@ guaranteeing that protected appeals finish on time?
 test. With several appeals, one earliest-deadline fallback suffices
 when every deadline prefix fits. For one appeal the finite adaptive
 recurrence is optimal under a given scenario prior. A separate
-recurrence handles uncertain priors and shows where randomization
+recurrence handles uncertain priors and shows where randomisation
 can improve the guarantee.
 \paragraph{Evidence and scope.} The reserve and recurrence
 are proved. The single-appeal scheduler was checked on 96 synthetic
 queues, with fixed-sequence and clairvoyant comparisons. The
 multiple-appeal check concerns the first-move reserve. The guarantee
 requires one worker, available nonpreemptive jobs, and a duration
-support that includes the realized scenario.
+support that includes the realised scenario.
+\paragraph{How the paper proceeds.} Section 1 sets up the
+model: one worker, nonpreemptive jobs, a protected appeal with
+a deadline, and durations governed by a single unknown
+scenario. Section 2 gives the exact test for starting one
+repair before the appeal. Section 3 extends the test to
+several appeals with different deadlines. Section 4 turns the
+test into a recurrence that uses observed durations optimally
+under a known prior. Section 5 removes the prior and treats
+worst-scenario benefit, where randomisation can help.
+Section 6 works a small example in which a diagnostic repair
+is worth doing first because its duration identifies the
+scenario. Section 7 allows jobs to become available later and
+shows that waiting can be necessary. Section 8 reports the
+finite verification and the conditions for operational use.
 
 \section{Modeling repairs and protected appeals}
 A scheduling agent might change several people’s appointments
@@ -50,7 +70,7 @@ optional repairs could prevent more aggregate harm.
 
 All jobs are available at time zero. One worker executes them
 nonpreemptively. The job $a$ is a protected appeal, which must
-finish by $d_a$ in every modeled scenario. For each optional job
+finish by $d_a$ in every modelled scenario. For each optional job
 $i$, finishing by $d_i$ earns a nonnegative benefit $v_i$, and
 finishing later earns zero. Job durations $p_i(z)$ are positive
 integers in each scenario $z$ from a known finite set with a
@@ -68,6 +88,11 @@ appeal schedule. Benefit then determines the choice among the
 admissible repairs.
 
 \section{The exact reserve test}
+The first question is whether one optional repair can start at
+all: starting it is safe exactly when the appeal can still be
+guaranteed afterwards, and this section gives the precise
+condition.
+
 Let $B$ denote the scenarios compatible with the durations observed
 so far, and let $t$ be elapsed time. Before the appeal is complete,
 starting an optional job $i$ is compatible with guaranteed completion
@@ -78,13 +103,15 @@ t+\max_{z\in B}\{p_i(z)+p_a(z)\}\le d_a.
 For necessity, any scenario in which this inequality fails would
 miss the deadline even if the worker immediately switched to the
 appeal after finishing $i$. Additional jobs could only delay it.
-For sufficiency, do the appeal immediately after $i$ in all branches.
+For sufficiency, it is enough to run the appeal immediately after
+$i$ in all branches.
 Starting the appeal itself requires $t+\max_{z\in B}p_a(z)\le d_a$.
 In a live queue, recompute $B$ from the observed job duration before
-using the reserve again. A duration outside the modeled support
+using the reserve again. A duration outside the modelled support
 requires escalation, since no scenario then certifies a continuation.
 
-The reserve uses durations that can occur in the same scenario.
+The reserve uses durations that can occur in the same scenario
+(Figure~\ref{fig:reserve}).
 For example, suppose optional and appeal durations are $(3,1)$
 in one scenario and $(1,3)$ in the other. The total is four in
 both. An appeal deadline of four permits doing the optional job
@@ -97,8 +124,44 @@ and $(1,1)$ instead gives a maximum total of six. The marginal
 duration laws alone cannot distinguish whether the first repair
 fits.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.05cm,y=1.0cm]
+  \draw[danger,dashed,thick] (4,-0.8) -- (4,3.9);
+  \node[danger, anchor=south] at (4,3.95) {\small appeal deadline: time 4};
+  \node[anchor=east] at (-0.15,3.25) {\small one scenario};
+  \draw[fill=safeblue!35, draw=black!70] (0,3.0) rectangle (3,3.5);
+  \node at (1.5,3.25) {\small repair: 3};
+  \draw[fill=paperorange!45, draw=black!70] (3,3.0) rectangle (4,3.5);
+  \node[anchor=west] at (4.12,3.25) {\small appeal: 1};
+  \node[anchor=east] at (-0.15,2.0) {\small other scenario};
+  \draw[fill=safeblue!35, draw=black!70] (0,1.75) rectangle (1,2.25);
+  \node[anchor=south] at (0.5,2.3) {\small repair: 1};
+  \draw[fill=paperorange!45, draw=black!70] (1,1.75) rectangle (4,2.25);
+  \node at (2.5,2.0) {\small appeal: 3};
+  \node[anchor=east] at (-0.15,0.6) {\small separate maxima};
+  \draw[fill=black!12, draw=black!70] (0,0.35) rectangle (3,0.85);
+  \node at (1.5,0.6) {\small worst repair: 3};
+  \draw[fill=black!25, draw=black!70] (3,0.35) rectangle (6,0.85);
+  \node at (4.5,0.6) {\small worst appeal: 3};
+  \node[anchor=west] at (6.15,0.6) {\small total 6: too late};
+  \draw[->,black!60] (0,-0.45) -- (6.6,-0.45);
+  \foreach \x in {0,1,2,3,4,5,6} \node[anchor=north] at (\x,-0.5) {\small \x};
+\end{tikzpicture}
+\caption{The reserve test of Section 2 on the example of the
+text. In each scenario the repair and the appeal together take
+four units and finish at the deadline, so the repair may start.
+Adding the separate worst durations instead gives six units and
+prohibits a repair that is safe in both scenarios.}
+\label{fig:reserve}
+\end{figure}
 
 \section{Several appeals with different deadlines}
+A desk may owe several protected appeals at once, with
+different deadlines. This section extends the reserve test to
+that case: one condition for each distinct deadline, all
+checked against a single earliest-deadline fallback order.
+
 Let $A$ be the protected jobs still pending. All are available now.
 An optional job $i$ can be started while preserving a guaranteed
 fallback exactly when, for every distinct deadline $d$ in $A$,
@@ -107,8 +170,8 @@ fallback exactly when, for every distinct deadline $d$ in $A$,
            \sum_{a\in A:\,d_a\le d} p_a(z)\right)\le d.
 \]
 In every scenario the worker must finish all jobs due by $d$ after
-the optional job, proving necessity. For sufficiency, use the
-same earliest-deadline order of appeals in every scenario. For
+the optional job, proving necessity. For sufficiency, the same
+earliest-deadline order of appeals is used in every scenario. For
 each deadline its last job finishes by the corresponding prefix
 bound. The continuation therefore does not require learning the
 scenario or choosing a different order for each of them.
@@ -122,6 +185,13 @@ or observations during execution would require changing this
 condition or the scheduling model.
 
 \section{Optimal use of completed-job evidence}
+The reserve test decides which first repairs are safe. This
+section chooses among them: as each job completes, its
+observed duration narrows the compatible scenarios, and a
+recurrence over the remaining jobs, the elapsed time, and the
+narrowed scenario set gives the best achievable expected
+benefit under a known prior.
+
 For a remaining set of jobs $R$, write $F(R,t,B)$ for the best
 conditional expected benefit consistent with the hard deadline.
 For a candidate $i\in R$, each observed duration $u$ defines
@@ -145,14 +215,43 @@ deadline in every modeled scenario.
 \begin{proof}
 The observed durations restrict the prior to $B$. Future
 conditional durations and rewards depend only on $R,t,B$.
-The reserve test characterizes which first decisions leave at
+The reserve test characterises which first decisions leave at
 least one legal continuation. For each possible duration, future
 decisions can depend on its value, and a legal policy must remain
 legal in every nonempty branch. Condition on the duration and
-use induction on $|R|$. Randomizing over admissible first decisions
-takes an average of their values, so a maximizing deterministic
+use induction on $|R|$. Randomising over admissible first decisions
+takes an average of their values, so a maximising deterministic
 choice is sufficient.
 \end{proof}
+
+The recurrence is exact rather than heuristic: from any state
+in which the deadline can still be guaranteed, the value it
+returns equals the best expected benefit that any adaptive
+policy can achieve while meeting the appeal deadline in every
+scenario the model allows. Figure~\ref{fig:recurrence} shows
+the shape of the recursion.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  box/.style={draw, rounded corners=2pt, inner sep=5pt, align=center, fill=inkblue!8},
+  leaf/.style={draw=inkblue, fill=safeblue!12, inner sep=5pt, align=center}]
+  \node[box] (root) at (0,0) {state: remaining jobs,\\ elapsed time, compatible scenarios};
+  \node[box] (act) at (0,-1.9) {start an admissible repair};
+  \node (b1) at (-3.4,-3.4) {short duration observed};
+  \node (b2) at (3.4,-3.4) {long duration observed};
+  \node[leaf] (l1) at (-3.4,-5.1) {compatible scenarios narrow\\ to those with that duration;\\ the same problem recurs};
+  \node[leaf] (l2) at (3.4,-5.1) {compatible scenarios narrow\\ to those with that duration;\\ the same problem recurs};
+  \draw[->] (root) -- (act);
+  \draw[->] (act) -- (b1); \draw[->] (act) -- (b2);
+  \draw[->] (b1) -- (l1); \draw[->] (b2) -- (l2);
+\end{tikzpicture}
+\caption{The recurrence of this section. A completed job
+reveals its duration; the compatible scenarios narrow to those
+consistent with the observation, and the choice problem recurs
+with one fewer job.}
+\label{fig:recurrence}
+\end{figure}
 
 With $n$ jobs, $m$ scenarios, and maximum duration $P$, there
 are at most $2^n(nP+1)2^m$ states before reachability pruning.
@@ -164,7 +263,7 @@ reserve or the conditional information.
 \section{Scheduling without a scenario prior}
 The deadline reserve depends on the duration support. The
 expected benefit calculation additionally depends on the prior.
-If probabilities are unavailable, maximize the minimum expected
+If probabilities are unavailable, maximise the minimum expected
 benefit across the listed scenarios. A scenario is fixed before
 the scheduler draws its coins. The appeal must meet its deadline
 for every scenario and every policy in the support of that draw.
@@ -176,7 +275,7 @@ the scenarios compatible with that observation. The policy can choose
 its continuation separately in every branch. Backward induction
 therefore gives the best deterministic worst-scenario benefit.
 
-For randomized scheduling, store the attainable reward vectors of
+For randomised scheduling, store the attainable reward vectors of
 deterministic safe policies, with one coordinate per compatible
 scenario. For each admissible first job, choose one continuation
 vector for each duration branch. Place it in the coordinates of
@@ -196,13 +295,20 @@ job and one continuation per duration branch. Conversely, any
 such combination is an implementable policy. Induction gives
 the attainable vectors before pruning. Replacing a branch vector
 with one that dominates it cannot hurt any coordinate, so pruning
-preserves the best value. Fixing a randomized policy's coins in
+preserves the best value. Fixing a randomised policy's coins in
 advance gives a deterministic policy. Its expected rewards across
 scenarios therefore form a convex combination of deterministic
-vectors, and drawing a complete safe policy realizes any such
+vectors, and drawing a complete safe policy realises any such
 combination. The largest minimum coordinate gives the desired
 guarantee.
 \end{proof}
+
+Pruning loses nothing: discarding a reward vector that another
+vector matches or beats in every scenario cannot lower the best
+achievable guarantee, and the best worst-scenario value
+available to a randomised policy is the largest smallest
+coordinate among all mixtures of the vectors that survive at
+the root.
 
 With two scenarios, it suffices to test the frontier vectors and
 two-vector mixtures where the two expected rewards are equal.
@@ -223,6 +329,11 @@ The benefit guarantee is over the scheduler's draw. The appeal
 guarantee holds on each run.
 
 \section{When a small repair is worth doing first}
+A repair can earn its place by what its duration reveals, not
+only by its own benefit: a small diagnostic repair, done first,
+can identify the scenario and unlock the larger repairs. The
+example in this section makes the comparison exact.
+
 Consider two equally likely scenarios, a protected appeal of
 duration one due at time three, and a diagnostic repair due at
 time two. The diagnostic repair takes one or two units and
@@ -244,6 +355,11 @@ each. The order diagnostic, appeal, then the same optional
 repair in both scenarios attains expected benefit six.
 
 \section{When an appeal becomes available later}
+Every result so far assumes that all jobs are available at
+time zero. This section drops that assumption: with release
+times, starting the available work at once can miss an appeal
+that has not yet appeared, and waiting becomes a real decision.
+
 Suppose each job has a known release time $r_i$, and its duration
 in a given scenario stays the same whenever it is started. There
 are no new observations while the worker idles. Deadlines are
@@ -270,10 +386,18 @@ Keep simulating the original clock using the same observed job
 lengths. Inductively the real job starts and finishes no later
 than in the original policy, in every compatible scenario.
 All protected deadlines remain satisfied and every earned benefit
-is preserved. A randomized policy can be treated one fixed coin
+is preserved. A randomised policy can be treated one fixed coin
 sequence at a time. With a known prior, an optimal deterministic
 policy suffices by backward induction over the finite event choices.
 \end{proof}
+
+Release times do not force a richer class of policies: some
+optimal policy decides only at idle moments, and at each such
+moment it either starts an available job, stops once every
+protected job is complete, or waits until the next release
+among the jobs that remain. Restricting attention to such
+policies costs neither feasibility nor expected benefit, and
+the restriction survives the move to several protected jobs.
 
 The event-time recurrence uses the earlier state $(R,t,B)$. A
 start is allowed only after its release and only if every duration
@@ -307,6 +431,10 @@ Unannounced appeals can provide information while the worker idles,
 so they require a different observation model.
 
 \section{Finite verification and operational use}
+This section reports the finite checks behind the schedulers
+of the earlier sections and states what a service would need
+in place before using them.
+
 The verifier generated 96 instances with five optional jobs,
 one protected appeal, and four equally likely duration scenarios.
 It replayed every selected adaptive policy in all 384 scenarios
@@ -336,7 +464,7 @@ The prior-free verifier independently enumerated legal job orders
 in each scenario and paired only orders that agree until their
 observed durations diverge. The resulting nondominated reward
 vectors agreed with the recurrence on 96 two-scenario queues.
-Randomization strictly improved the deterministic worst-scenario
+Randomisation strictly improved the deterministic worst-scenario
 benefit in one of these fixtures, in addition to the constructed
 two-repair witness. These counts describe the fixed test generator.
 
@@ -348,7 +476,7 @@ duration rules out every scenario, the planned reserve no longer
 applies. A separate human escalation route must handle that case.
 A prospective drill should hold the worker budget fixed, replay
 correlated outages, and compare prevented harm, protected deadline
-misses, and sensitivity to unmodeled durations.
+misses, and sensitivity to unmodelled durations.
 
 An initial hand-calculated expectation for the reserve witness was corrected before the successful check. The change was confined to the expected assertion.
 

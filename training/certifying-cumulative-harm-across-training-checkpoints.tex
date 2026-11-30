@@ -1,29 +1,38 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Certifying Cumulative Harm Across Training Checkpoints}}
 \newtheorem{proposition}{Proposition}
 \title{Certifying Cumulative Harm Across Training Checkpoints}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Certifying Cumulative Harm Across Training Checkpoints'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Certifying Cumulative Harm Across Training Checkpoints'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
-A later training stage can erase behavior learned during safety
-tuning. We compute the nearest update satisfying one first-order
-harm constraint, then show why that update alone can still raise
-harm. A curvature term yields a sufficient finite-step condition.
-For repeated updates along a fixed search line, we give the
-sharp cumulative harm interval from a Lipschitz bound and
-interval observations of the directional derivative. An exact
-oracle checks the bounds and distinguishes preserved harm
-allowance from a rule that resets its allowance after each step.
-For checkpoints on a turning path, exact gradients and a global
-smoothness bound give sharp endpoint values through shortest paths.
-A source-aware search can certify a cap when a bounded number of
-intermediate measurements may be faulty.
+A later training stage can erase behaviour learned during safety
+tuning, and a guard applied step by step does not by itself prevent
+that erosion. The paper begins with the nearest update that
+satisfies a single first-order harm constraint, and shows why that
+update can still raise harm once curvature is taken into account;
+a curvature term yields a sufficient condition for a finite step.
+For repeated updates along a fixed search line, interval
+observations of the directional derivative, together with a
+Lipschitz bound, determine the sharp interval for the cumulative
+change in harm. An exact oracle checks these bounds and separates
+a harm allowance that is preserved across steps from a rule that
+resets its allowance after each step. When checkpoints lie on a
+turning path, exact gradients and a global smoothness bound give
+sharp endpoint values through shortest paths on a checkpoint
+graph, and a source-aware search can still certify a cap when a
+bounded number of intermediate measurements may be faulty.
 \end{abstract}
 
 \section*{Summary and scope}
@@ -38,7 +47,29 @@ allowance at every step can miss a breach.
 checked by a lattice oracle. A tuning team can certify each tentative
 release against the same starting value. The guarantee applies to the
 specified surrogate and a certified curvature bound.
+\paragraph{How the paper proceeds.} Section 1 defines the
+protected harm surrogate and computes the nearest update that
+respects its first-order guard, together with the finite-step
+bound that curvature imposes. Section 2 shows, on a two-variable
+example, that a projected step can satisfy the guard and still
+raise harm. Section 3 follows repeated updates along one search
+line and derives the sharp interval for cumulative harm from
+interval observations of the directional derivative. Section 4
+links checkpoints on a turning path through a graph
+construction, and its closing subsection extends the certificate
+to faulty gradient sources. Section 5 records how the guard is
+used during development. Section 6 reports the finite checks
+and their limits. Section 7 measures the retention cost of a
+restricted-direction guard on a sequential task.
 \section{A protected behavioral objective}
+This section fixes the object under protection and the cheapest
+admissible repair of a proposed update. The object is a harm
+surrogate: a differentiable score, evaluated on a frozen slice of
+training data, whose increase the guard exists to prevent. The
+repair is a projection: when a proposed update would increase the
+surrogate to first order, the guard replaces it by the nearest
+update that does not.
+
 Suppose $H(w)$ is a differentiable harm surrogate on a frozen
 training slice. It might score whether a tool-use policy acts after
 a veto, with the action validator separated from the reward model.
@@ -65,7 +96,24 @@ bounding its difference from $a^\top d$ by $Lt\lVert d\rVert^2$
 gives the finite-step inequality.
 \end{proof}
 
+The projection removes only the component of the proposed update
+that points against the guard: the tangential part is kept whole,
+and the normal part is cut back to zero whenever it would
+otherwise increase the surrogate. The second claim prices the
+step beyond first order: when the gradient of the surrogate is
+Lipschitz along the segment, with the constant given in the
+statement, the true increase in harm exceeds the first-order
+prediction by at most a term proportional to the square of the
+step length, with the proportionality fixed by that constant.
+
 \section{Why a projected step can fail}
+The projection of Section 1 enforces a linear condition, and a
+linear condition cannot see curvature. This section gives the
+smallest example in which that blindness matters: a step that
+the guard accepts, with equality, and that nevertheless raises
+harm by a full unit. Figure~\ref{fig:projection} draws the
+example.
+
 Take $H(x,y)=x+y^2$ at $(0,0)$, with $a=(1,0)$ and $g=(1,1)$.
 Projection gives $(0,1)$, which satisfies the linear guard
 with equality. Its harm rises from zero to one. If the permitted
@@ -74,7 +122,46 @@ $a^\top d+(L/2)\lVert d\rVert^2\leq m$. With zero slack and no
 first-order decrease, a finite step cannot be certified by this
 inequality when $L>0$.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  \begin{scope}
+    \clip (-2.2,-1.6) rectangle (2.2,1.6);
+    \fill[safeblue!10] (-2.2,-1.6) rectangle (0,1.6);
+    \draw[black!35, thin] plot[domain=-1.6:1.6] ({-\x*\x}, {\x});
+    \draw[black!70] plot[domain=-1.6:1.6] ({1-\x*\x}, {\x});
+    \draw[black!35, thin] plot[domain=-1.6:1.6] ({2-\x*\x}, {\x});
+    \draw[danger, dashed] (0,-1.6) -- (0,1.6);
+  \end{scope}
+  \draw[->, danger, thick, dashed] (0,0) -- (1,1);
+  \draw[->, inkblue, very thick] (0,0) -- (0,1);
+  \fill[inkblue] (0,0) circle (1.8pt);
+  \node[anchor=north east] at (-0.06,-0.06) {$w$};
+  \node[anchor=south west] at (1.04,0.92) {$g$};
+  \node[anchor=east] at (-0.12,0.55) {$d$};
+  \node at (-1.57,-1.45) {$H=0$};
+  \node at (-0.57,-1.45) {$H=1$};
+  \node at (0.43,-1.45) {$H=2$};
+  \node[anchor=west, danger] at (0.08,1.5) {\small first-order guard boundary};
+\end{tikzpicture}
+\caption{The counterexample of this section. The curves are level
+sets of the harm surrogate and the dashed line is the first-order
+guard boundary; the shaded side is the half-plane of updates
+that satisfy the guard. The proposed update crosses the boundary and is
+rejected; its projection runs along the boundary, satisfies the
+guard with equality, and still ends on the level set where harm
+has risen from zero to one. A first-order guard alone therefore
+cannot certify a finite step.}
+\label{fig:projection}
+\end{figure}
+
 \section{A sharp cumulative bound on a fixed search line}
+Certifying one step at a time leaves the question that matters
+for a training run unanswered, because the steps accumulate.
+This section fixes a single search line and asks how much harm
+can accumulate along it, given only interval observations of the
+rate at which harm changes along the line.
+
 Let $w(x)=w_0+xv$ with $\lVert v\rVert=1$, and write
 $g(x)=\frac{d}{dx}H(w(x))$. Suppose $g$ is $L$-Lipschitz
 on $[0,T]$ and that certified observations restrict
@@ -112,7 +199,17 @@ with the same initial value. Convex combinations of the two
 derivatives attain intermediate changes.
 \end{proof}
 
-Between neighboring nodes at distance $d$, let $a$ and $b$
+The interval cannot be narrowed without further observations.
+Feasibility of the observations is decided at the nodes alone:
+the upper envelope built from the observed upper bounds must
+reach at least the observed lower bound at every node. When the
+observations are feasible, both endpoints are attained, the
+upper by the upper envelope itself and the lower by the lower
+envelope, and every value between the endpoints is attained by
+some admissible derivative, so the stated interval is exactly
+the set of cumulative changes consistent with the observations.
+
+Between neighbouring nodes at distance $d$, let $a$ and $b$
 be the tightened values of $U$ at the left and right nodes.
 All cones from the left have slope $L$ inside this interval
 and all cones from the right have slope $-L$. Thus the
@@ -127,11 +224,43 @@ condition. For $L=0$ the feasible derivative is constant
 between the nodes and the integral is $da$. Apply the same
 upper calculation to $-g$ to get the lower endpoint.
 With zero endpoint derivatives on a segment of length two
-and $L=1$, the allowed increase can still reach one.
+and $L=1$, the allowed increase can still reach one
+(Figure~\ref{fig:envelopes}).
 
-Keep the harm cap anchored to the protected reference
-checkpoint. Certify the cumulative increase at every checkpoint
-proposed for release. For example, with $H(w(x))=x$, two
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=2.4cm, y=1.5cm]
+  \begin{scope}
+    \clip (0,-1.3) rectangle (2,1.3);
+    \draw[black!30, dashed, thin] (0,0) -- (2,2);
+    \draw[black!30, dashed, thin] (0,0) -- (2,-2);
+    \draw[black!30, dashed, thin] (2,0) -- (0,2);
+    \draw[black!30, dashed, thin] (2,0) -- (0,-2);
+    \fill[safeblue!18] (0,0) -- (1,1) -- (2,0) -- (1,-1) -- cycle;
+    \draw[inkblue, very thick] (0,0) -- (1,1) -- (2,0);
+    \draw[danger, very thick] (0,0) -- (1,-1) -- (2,0);
+  \end{scope}
+  \draw[->, black!60] (-0.08,0) -- (2.12,0);
+  \fill[inkblue] (0,0) circle (1.8pt);
+  \fill[inkblue] (2,0) circle (1.8pt);
+  \node[anchor=north] at (0,-0.06) {0};
+  \node[anchor=north] at (2,-0.06) {2};
+  \node[anchor=south] at (1,1.04) {$U(x)$};
+  \node[anchor=north] at (1,-1.04) {$V(x)$};
+  \node[anchor=west] at (1.04,0.82) {1};
+\end{tikzpicture}
+\caption{The envelopes of this section on the example of the
+text: a segment of length two, Lipschitz constant one, and
+observed derivative zero at both ends. The cones from the two
+nodes confine every feasible derivative between the upper and
+lower envelopes, and the shaded area is the largest cumulative
+increase the observations allow, which is one.}
+\label{fig:envelopes}
+\end{figure}
+
+The harm cap has to remain anchored to the protected reference
+checkpoint, and the cumulative increase has to be certified at
+every checkpoint proposed for release. For example, with $H(w(x))=x$, two
 increments of $3/5$ each fit under a freshly reset allowance
 of one but their cumulative increase is $6/5$. If the search
 turns to a different line, valid per-segment upper bounds can
@@ -139,6 +268,15 @@ be added from the same reference value. The resulting bound
 need not be sharp on a path with changing directions.
 
 \section{Linking checkpoints on a turning path}
+A training path rarely stays on one line, and the bound of
+Section 3 is tied to a line. This section replaces the line
+with the checkpoints themselves: when the exact gradient is
+known at each checkpoint and the surrogate is smooth on the
+whole parameter space, chords between checkpoints carry
+information that no single segment bound uses, and the sharp
+certificate becomes a shortest-path problem on the complete
+graph of checkpoints.
+
 Suppose the full gradients $g_i=\nabla H(x_i)$ are known at
 finitely many checkpoints $x_i$. Assume $L>0$ and that the
 gradient of $H$ is $L$-Lipschitz on the whole parameter space.
@@ -192,6 +330,17 @@ the protected reference value. Interpolating between the
 feasible value vectors gives all intermediate changes.
 \end{proof}
 
+Consistency of the checkpoint gradients is exactly the absence
+of a negative cycle in the weighted checkpoint graph: the
+gradients can be realised by a single surrogate with the
+stipulated global smoothness precisely when no directed cycle
+has negative total weight. When they are consistent, the
+largest possible increase between the two named checkpoints is
+the shortest-path distance in one direction, the largest
+possible decrease is the shortest-path distance in the other,
+and both extremes are attained, so the interval cannot be
+narrowed.
+
 For $L=1$, take $(0,0),(1,0),(0,1)$ in that order, with
 zero gradient at each. The consecutive segment bounds sum to
 $3/4$. The direct edge bounds the sharp increase by $1/4$.
@@ -219,6 +368,13 @@ for a sharp bound under the same smoothness model. The
 shortest-path algorithm above assumes the gradients are fixed.
 
 \subsection{A cap that tolerates faulty gradient sources}
+The graph certificate trusts every gradient it is given. That
+trust is misplaced when several measurements arrive through
+one pipeline, because a single fault can then corrupt all of
+them at once. This subsection asks what the certificate can
+still guarantee when a bounded number of such sources may be
+faulty.
+
 Some intermediate gradient measurements can share a data pipeline.
 Treat each such pipeline as one source and assume that at most
 $k$ sources can be faulty. A faulty source contributes no trusted
@@ -255,6 +411,16 @@ searched through the negative-cycle branches. This yields the
 separate inconsistency decision.
 \end{proof}
 
+The search decides among three outcomes and never guesses: it
+certifies the cap, exhibits a compatible set of measurements
+under which the cap is violated, or reports that no choice of
+faulty sources within the budget makes the measurements
+consistent. It proceeds by branching only on sources named by
+a witness, either a negative cycle that must be broken or a
+shortest path whose removal is necessary for any violation, so
+every counterexample survives the branching and the search
+terminates within the fault budget.
+
 For example, take endpoints $(0,0),(2,0)$, $L=1$, and zero
 measured gradients. Either intermediate checkpoint $(1,1/2)$
 or $(1,-1/2)$ supplies a path with weight $5/8$. With one allowed
@@ -274,17 +440,28 @@ setting the source budget. If the trusted assumptions fail, the
 certificate supplies no basis for accepting the checkpoint.
 
 \section{Integrating the guard into development}
-During capability tuning, estimate protected gradients on a
-declared replay slice and compare an ordinary update, a projected
-update, and a projected update with backtracking. For every
-tentative checkpoint, test the actual protected harm measures
-before accepting it. Keep a separate final split from the repeated
-line search. Log vetoed steps and stop when the objective cannot
-improve within the allowed region. Multiple protected slices
+The certificates of the preceding sections are stated per
+decision. This section records how they are used inside a
+development loop, where updates arrive in sequence and each
+tentative checkpoint is a candidate for release.
+
+During capability tuning, protected gradients are estimated on a
+declared replay slice, and three updates are compared: an
+ordinary update, a projected update, and a projected update
+with backtracking. Every tentative checkpoint is tested against
+the actual protected harm measures before it is accepted. A
+separate final split is kept apart from the repeated line
+search. Vetoed steps are logged, and the search stops when the
+objective cannot improve within the allowed region. Multiple protected slices
 require a common feasible set rather than a sequence of projections
 assumed to preserve all earlier constraints.
 
 \section{Local check and open test}
+This section separates what the finite checks establish from
+what they leave open: the checks verify the closed forms and
+the certificates on declared grids, and they say nothing about
+a real model whose curvature is unknown.
+
 The closed form was checked against every feasible comparison on
 the declared integer grid for 600 nonzero-normal and step pairs.
 The proof establishes the continuous solution. The finite checks
@@ -297,9 +474,13 @@ decisions that the left-endpoint-only certificate could not
 admit on this fixed grid. A real model's
 gradient noise and unknown curvature can invalidate a certificate,
 and $H$ can miss harms. A next experiment compares checkpoint
-retention under matched optimization budgets, including a case
+retention under matched optimisation budgets, including a case
 where projection succeeds on replay and fails on a hidden slice.
 \section{Sequential learning and the cost of retention}
+The guard has a price, and this section measures it in a
+deliberately unfavourable setting: a second task whose
+preferred direction conflicts with the protected one.
+
 We fitted a shared logistic scorer to a protected sign task,
 then moved to a new task with a conflicting sign direction and a
 free second feature. The protected arm retained at least 70\%

@@ -28,7 +28,7 @@ The allowed Lean axioms are `propext`, `Classical.choice`, `Quot.sound`.
 
 Lean source · [AdaptiveRepair.lean](AdaptiveRepair.lean)
 
-- **Optimal use of completed-job evidence** (PDF p. 2). Attainment and the upper bound for combining optimal continuations after an observed duration, for a fixed admissible first job. The full scheduling recursion and reserve model use written proofs. `attained_branch_max`.
+- **Optimal use of completed-job evidence** (PDF p. 3). Attainment and the upper bound for combining optimal continuations after an observed duration, for a fixed admissible first job. The full scheduling recursion and reserve model use written proofs. `attained_branch_max`.
 
 ### Minimax Allocation of Limited Human Review Across Protected Groups
 
@@ -47,7 +47,7 @@ Lean source · [ForecastAuditAllocation.lean](ForecastAuditAllocation.lean)
 
 Lean source · [ReversibleContainment.lean](ReversibleContainment.lean)
 
-- **When a reversible hold improves the decision** (PDF p. 1). The support-line obstruction and the equalizer weights for both hold mixtures. The complete loss optimization and total-variation extension use written proofs. `above_support_cannot_improve`, `restriction_hold_equalizes`, `release_hold_equalizes`.
+- **When a reversible hold improves the decision** (PDF p. 2). The support-line obstruction and the equalizer weights for both hold mixtures. The complete loss optimization and total-variation extension use written proofs. `above_support_cannot_improve`, `restriction_hold_equalizes`, `release_hold_equalizes`.
 
 ### Sequential Harm Audits Under Selective Reporting
 
@@ -65,7 +65,7 @@ Lean source · [MinimumRevalidation.lean](MinimumRevalidation.lean)
 
 Lean source · [QuorumCutover.lean](QuorumCutover.lean)
 
-- **Exact thresholds** (PDF p. 1). Exact algebraic reduction and clamped-median minimization of the joint/joint overlap objective. Realization by actual signer sets and effect-sink claims use written proofs. `rewrite_objective`, `clamped_median_minimizes`.
+- **Exact thresholds** (PDF p. 2). Exact algebraic reduction and clamped-median minimization of the joint/joint overlap objective. Realization by actual signer sets and effect-sink claims use written proofs. `rewrite_objective`, `clamped_median_minimizes`.
 
 ### Recovery Certificates Under Bounded Provenance Omissions
 
@@ -77,7 +77,7 @@ Lean source · [RecoveryOmissions.lean](RecoveryOmissions.lean)
 
 Lean source · [RevocationLatency.lean](RevocationLatency.lean)
 
-- **Expiry under bounded clock drift** (PDF p. 1). Exact interval propagation and the necessary and sufficient latest-commit cutoff on a common integer time scale. The continuous rate model and late-attestation handling use written proofs. `propagate_intersect_iff`, `latest_commit_iff`.
+- **Expiry under bounded clock drift** (PDF p. 2). Exact interval propagation and the necessary and sufficient latest-commit cutoff on a common integer time scale. The continuous rate model and late-attestation handling use written proofs. `propagate_intersect_iff`, `latest_commit_iff`.
 
 ### Transferable Exposure Escrow Under Ambiguous Agent Effects
 
@@ -89,13 +89,13 @@ Lean source · [ExposureEscrow.lean](ExposureEscrow.lean)
 
 Lean source · [CausalBenefit.lean](CausalBenefit.lean)
 
-- **A positive mean can conceal individual harm** (PDF p. 3). Necessity and sufficiency of the joint benefit/harm region, including an explicit common-success cell on a common rational scale. Identification of the marginal intervals uses written proofs. `sharp_coupling_region`.
+- **A positive mean can conceal individual harm** (PDF p. 4). Necessity and sufficiency of the joint benefit/harm region, including an explicit common-success cell on a common rational scale. Identification of the marginal intervals uses written proofs. `sharp_coupling_region`.
 
 ### Certifying Cumulative Harm Across Training Checkpoints
 
 Lean source · [CumulativeHarm.lean](CumulativeHarm.lean)
 
-- **Linking checkpoints on a turning path** (PDF p. 2). Path inequalities, negative-cycle infeasibility, and the two directed bounds on harm change. Smooth interpolation and sharp attainability of the continuous model use written proofs. `path_bound`, `negative_cycle_refutes`, `two_path_bounds`.
+- **Linking checkpoints on a turning path** (PDF p. 4). Path inequalities, negative-cycle infeasibility, and the two directed bounds on harm change. Smooth interpolation and sharp attainability of the continuous model use written proofs. `path_bound`, `negative_cycle_refutes`, `two_path_bounds`.
 
 ### Consent Guarantees for Multi-Step Assistance
 
@@ -126,7 +126,7 @@ Lean source · [RobustConsultation.lean](RobustConsultation.lean)
 
 Lean source · [ConsequenceTone.lean](ConsequenceTone.lean)
 
-- **What two paired comparisons can establish** (PDF p. 1). Both directions of the sharp interaction interval for a normalized four-cell table, with an explicit construction on a doubled integer rating scale. `sharp_factorial_interval`.
+- **What two paired comparisons can establish** (PDF p. 2). Both directions of the sharp interaction interval for a normalized four-cell table, with an explicit construction on a doubled integer rating scale. `sharp_factorial_interval`.
 
 ### Subgroup Safety Certification After Checkpoint Selection
 

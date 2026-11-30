@@ -1,31 +1,39 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Sequential Harm Audits Under Selective Reporting}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \title{Sequential Harm Audits Under Selective Reporting}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Sequential Harm Audits Under Selective Reporting'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Sequential Harm Audits Under Selective Reporting'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 Incident reports about an agent intervention may arrive more often
-when the intervention causes harm. A sequential test can then raise
-false alarms even when each underlying case is distinct.
-We derive a sharp adjustment for a bounded ratio of reporting
-probabilities and prove anytime validity with adaptive case histories.
-We also give a rule for using a time-uniform upper bound learned
-from calibration while preserving past report evidence. Exact
-finite experiments compare the adjustments with naive monitoring
-and independent audits. A paired construction shows which changes
-in underlying harm remain unidentified from reports.
-An independent audit top-up gives a sharp reduction in the
-reporting-ratio bound when cases are deduplicated. When the full case
-count is independently observed, a second test is valid even with
-unbounded reporting bias. Keeping audit and report outcomes separate
-also gives an exact log-optimal factor for a specified alternative.
+when the intervention causes harm, so a sequential test that trusts
+the reports can raise false alarms even when each underlying case
+is distinct. We derive a sharp adjustment for a bounded ratio of
+reporting probabilities and prove that the resulting test is
+anytime valid with adaptive case histories. A time-uniform upper
+bound learned from calibration can replace the fixed ratio while
+past report evidence stays in the process, at the cost of the
+bound's coverage error. Exact finite experiments compare the
+adjustments with naive monitoring and independent audits, and a
+paired construction shows which changes in underlying harm remain
+unidentified from reports. An independent audit top-up gives a
+sharp reduction in the reporting-ratio bound when cases are
+deduplicated, and when the full case count is independently
+observed, a second test remains valid even with unbounded
+reporting bias. Keeping audit and report outcomes separate also
+gives an exact log-optimal factor for a specified alternative.
 We compare when these tests detect harm.
 \end{abstract}
 
@@ -40,15 +48,38 @@ ratio may fail under predictable context shifts.
 checked with exact crossing calculations and observationally identical
 counterexamples. The operator needs a bound for the cases on which the
 monitor bets and an independent route for individual appeals.
+\paragraph{How the paper proceeds.} Section 1 sets up the
+monitoring problem: an underlying harm rate, a reference value
+for it, and a cap on how much more likely a harmful case is to
+be reported than a clean one. Section 2 converts that cap into
+an anytime-valid betting test and shows that the admitted-harm
+bound behind it cannot be tightened. Section 3 mixes spontaneous
+reports with independent audit draws and computes the smaller
+ratio bound the mixture achieves. Section 4 uses a fully
+observed case count, where omissions themselves become evidence
+and the route a label arrived by supports sharper factors.
+Section 5 compares the monitors exactly on finite fixtures.
+Section 6 shows a limit: two different harm rates can generate
+identical report streams. Section 7 learns the ratio bound from
+calibration without restarting the monitor, at the price of a
+coverage error. Section 8 prices that trade in an exact
+experiment. Section 9 chooses a betting factor tuned to a
+specified alternative when reports are sparse. Section 10 turns
+to deployment: what an operator should do with an alarm, and
+what the alarm cannot do.
 
 \section{The harm rate before a case is reported}
-Suppose a scheduling agent changes appointments on behalf of
+The operator's problem is that the evidence selects itself: the
+cases that reach the audit are not a random sample of the cases
+that occurred, and the selection can favour exactly the cases
+the operator fears. Suppose a scheduling agent changes appointments on behalf of
 its users. Some users report disruptions and others never contact
 the service. The operator wants to intervene if the underlying
 harm rate exceeds a reference value $p_0$, even when evidence
 arrives slowly enough to make a fixed sample size impractical.
-Merging duplicate reports is necessary for this question. It
-still leaves the selection of which cases are reported.
+Duplicate reports have to be merged before the question can be
+posed. Merging still leaves the selection of which cases are
+reported at all.
 
 Let $X_t\in\{0,1\}$ denote harm in case $t$ and
 $A_t\in\{0,1\}$ indicate whether its outcome enters the audit.
@@ -70,6 +101,10 @@ with a nonnegative supermartingale as in time-uniform inference
 \cite{howard}.
 
 \section{A sharp conditional reporting bound}
+This section converts a cap on the reporting ratio into a
+sequential test whose false-alarm probability is controlled
+simultaneously at all times, and shows that the admitted-harm
+bound behind the test cannot be tightened.
 \begin{theorem}
 Let $0<p_0<1$ and $1\le\rho<\infty$. At every history let
 $a_x=\Pr(A_t=1\mid X_t=x,\mathcal F_{t-1})$, with
@@ -116,6 +151,43 @@ increase gives the result. For sharpness, take $p=p_0$,
 $a_1=1$ and $a_0=1/\rho$.
 \end{proof}
 
+Selection can inflate the admitted share of harms only so far:
+once the reporting ratio is capped, the harm probability among
+admitted cases has an explicit ceiling, and that ceiling is
+attainable, so no smaller adjustment can be justified. Betting
+against the ceiling, with any stake chosen from the past,
+produces a wealth process that cannot be expected to grow when
+the harm rate is at or below the reference value, so wealth that
+grows large is evidence against the null at whatever moment it
+occurs. Cases that never enter the audit leave the wealth
+unchanged. Figure~\ref{fig:wealth} draws one step of the process.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  box/.style={draw, rounded corners=2pt, inner sep=5pt, align=center, fill=inkblue!8},
+  leaf/.style={draw=inkblue, fill=safeblue!12, inner sep=5pt, align=center}]
+  \node[box] (w0) at (0,0) {wealth before\\ the case};
+  \node[box] (om) at (4.7,1.9) {case omitted};
+  \node[box] (ha) at (4.7,0) {admitted, harmful};
+  \node[box] (cl) at (4.7,-1.9) {admitted, clean};
+  \node[leaf] (w1) at (9.9,1.9) {wealth unchanged};
+  \node[leaf] (w2) at (9.9,0) {wealth multiplied\\ by the harm factor};
+  \node[leaf] (w3) at (9.9,-1.9) {wealth multiplied\\ by the clean factor};
+  \draw (w0) -- (om); \draw (w0) -- (ha); \draw (w0) -- (cl);
+  \draw (om) -- (w1); \draw (ha) -- (w2); \draw (cl) -- (w3);
+\end{tikzpicture}
+\caption{One step of the wealth process in the theorem. An
+omitted case leaves the wealth unchanged. An admitted case
+multiplies it by the harm factor after a harmful outcome and by
+the clean factor after a clean one; the harm factor is at least
+one, the clean factor is at most one, and the expected
+multiplier under the null is at most one. The test alarms at
+the first time the accumulated wealth reaches the crossing
+threshold.}
+\label{fig:wealth}
+\end{figure}
+
 The factor can use a history-dependent bet without changing the
 argument. A large $\rho$ brings $q$ close to one and makes
 successive harmful reports weak evidence. A process that learns
@@ -125,6 +197,11 @@ also vary predictably with the case class when the reference
 rate and reporting bound are specified conditionally.
 
 \section{Reducing selection bias with independent audit draws}
+Spontaneous reports need not be the only evidence. This section
+mixes them with audit draws that the operator assigns
+independently of both harm and reporting, and computes exactly
+how much the mixture reduces the ratio bound the test must
+respect.
 Let $R$ indicate an adjudicated spontaneous report. Before using
 any current-case evidence, choose an audit probability $s$ from
 the past history. Select the audit with probability $s$ independently
@@ -153,6 +230,35 @@ $(a_0,a_1)=(1/\rho,1)$. With unrestricted reporting the
 largest numerator is one and the smallest denominator is $s$,
 attained by $(0,1)$.
 \end{proof}
+
+Pooling the two routes dilutes selection. Because a fixed share
+of cases enters through a route that ignores harm, the combined
+admission probabilities for harmful and clean cases sit closer
+together than the spontaneous ones do, and the best combined
+ratio is explicit and attainable. Even when spontaneous
+reporting is arbitrarily biased, a positive audit share on its
+own bounds the combined ratio. Figure~\ref{fig:pool} draws
+the bound.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \draw[->] (0,0) -- (7.4,0) node[anchor=west] {\small audit probability};
+  \draw[->] (0,0) -- (0,5.0) node[anchor=south] {\small combined ratio bound};
+  \draw[safeblue, very thick] plot[domain=0:1, samples=50] ({6.8*\x}, {4.35/(1+2*\x)});
+  \draw[danger, thick, dashed] plot[domain=0.32:1, samples=40] ({6.8*\x}, {1.45/\x});
+  \node at (2.35,4.55) {\small no finite bound};
+  \node at (4.35,1.05) {\small finite reporting bound};
+\end{tikzpicture}
+\caption{The combined reporting-ratio bound of the proposition.
+The solid curve is drawn for the ratio-three example used in
+the text; the dashed curve is the bound when spontaneous
+reporting has no finite ratio bound. Any positive audit
+probability strictly lowers the combined bound, and a positive
+audit share on its own keeps the bound finite even when
+spontaneous reporting is arbitrarily biased.}
+\label{fig:pool}
+\end{figure}
 
 Use $\rho_{\rm pool}$ in the conditional harm bound at each
 history. For $\rho>1$, a target combined ratio $r\in[1,\rho]$
@@ -187,6 +293,11 @@ These are model-based costs and crossing probabilities for
 the stipulated reporting laws.
 
 \section{Using all enumerated opportunities}
+When the operator can count every eligible case, a case with no
+label is no longer missing data: it is a case in which no
+adjudicated harm arrived. This section builds tests on that
+fuller record, first on the count alone and then on the route
+by which each label arrived.
 Suppose the monitor observes every eligible case even when neither
 route provides a label. Let $Y=1$ mean that an adjudicated harmful
 outcome entered the audit and let $Y=0$ for all other cases. Since
@@ -227,6 +338,15 @@ $r_1\le\rho r_0$. The listed points are the vertices, with a
 repeat when $\rho=1$. Every vertex law is allowed by the null.
 \end{proof}
 
+Checking a route-labelled betting factor against every law the
+null allows reduces to checking finitely many extreme laws: the
+endpoints for the harm rate, and the corners of the region that
+the reporting constraint carves out of the possible reporting
+behaviour. A factor whose expected value stays in check at
+those extremes stays in check everywhere the null permits, and
+every extreme law is itself a law the null allows, so no check
+can be dropped.
+
 For example, use the ordinary harm threshold in the assigned
 branch and the report-adjusted threshold in the unassigned branch.
 The five-outcome check certifies this rule and allows other factors
@@ -262,6 +382,10 @@ case and reporting records are. Exact path enumeration agreed
 with the crossing recursion on nine short runs.
 
 \section{Exact finite comparison}
+This section prices the adjustments on finite fixtures whose
+first-crossing probabilities are computed exactly, so that naive
+monitoring, the adjusted test, and the independent audit can be
+compared without simulation error.
 We computed first-crossing probabilities for 48 opportunities,
 threshold eight, and independent opportunities within each fixture.
 The naive process uses $q=1/2$ and $b=3/4$. The adjusted process
@@ -295,6 +419,11 @@ primary selection model, the corrected monitor crosses in about
 $92\%$ of cases. This power belongs to that fixture.
 
 \section{An identification limit}
+A ratio cap disciplines the test, but it does not pin down the
+harm rate. This section exhibits two worlds, one at the
+reference rate and one above it, that generate exactly the same
+stream of reports, so that no test based on reports can tell
+them apart.
 \begin{proposition}
 A known upper bound $\rho=3$ on the response probability ratio
 does not generally identify whether the underlying harm rate
@@ -312,7 +441,19 @@ observed histories. Consequently any test based on those histories
 has identical crossing probabilities in the two worlds.
 \end{proof}
 
+The cap limits how differently harmful and clean cases can be
+treated, but within that limit a higher harm rate can be exactly
+offset by less eager reporting of the harms. The observed stream
+then carries no trace of which world produced it, and every
+test based on reports crosses with the same probability in both
+worlds, whatever the true harm rate is within the pair.
+
 \section{Learning an upper bound without restarting the monitor}
+The ratio bound has so far been a premise supplied from outside.
+This section lets calibration data supply it instead: an upper
+bound that holds simultaneously at all times can be inserted
+into the process built from past bets, and the false-alarm
+guarantee survives with the calibration error added to it.
 Suppose a fixed $\rho_\star$ bounds the conditional reporting
 ratio at all histories, but its value is unknown. Write
 $q(\rho)=\rho p_0/(1-p_0+\rho p_0)$ and $q(+\infty)=1$.
@@ -349,6 +490,16 @@ The guarantee comes from comparison with $E_t(\rho_\star)$.
 The plug-in process itself need not be a supermartingale.
 \end{proof}
 
+Learning the bound costs exactly its failure probability.
+Whenever the calibrated bound stays above the true ratio, the
+calibrated process is dominated by the process that knew the
+ratio from the start, so it can cross only where that process
+could cross. The remaining risk is the chance that calibration
+ever understates the ratio, and the two risks simply add. Past
+bets are never revisited: the coefficients already spent stay
+fixed, and only the candidate ratio at which the accumulated
+process is read changes.
+
 For example, with fixed reporting probabilities $a_0,a_1$,
 representative independent audit samples within each outcome
 stratum can give a simultaneous upper bound. After $n$ audited
@@ -377,6 +528,10 @@ the null there. An upper bound on a pooled reporting ratio
 cannot replace a bound at histories where the monitor bets.
 
 \section{An exact calibration experiment}
+This section works the calibration trade in a finite model
+small enough for exact calculation, where both the power
+recovered by learning the ratio and the cost of occasionally
+understating it are visible in the same table.
 In a finite two-point model, the clean reporting probability
 is $1/4$ and the true ratio is one or three. Before opportunity
 four, use $U_t=3$. At that opportunity reveal the reporting
@@ -467,13 +622,14 @@ as long as each chosen factor satisfies the conditional constraint.
 An operator can use independent sampling to investigate
 silent harm or use a justified response ratio to interpret existing
 reports. The first choice costs review time. The second can reduce
-that cost where the reporting channel is well characterized.
+that cost where the reporting channel is well characterised.
 A separate appeal route remains necessary because a statistical
 alarm identifies a pattern of outcomes rather than adjudicating
 a specific person's case. A practical first deployment would be
 a shadow audit on paired notification or scheduling interventions,
 with an independent random sample used to estimate reporting
-differences. Stratify by how easily users can report. The
+differences. The sample should be stratified by how easily
+users can report. The
 prospective test should compare alarm timing, missed harms, and
 review cost while preserving an independently observed denominator.
 Unverified case identities, delayed outcome adjudication, and

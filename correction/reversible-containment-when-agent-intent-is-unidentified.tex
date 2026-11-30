@@ -1,27 +1,33 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Reversible Containment When Agent Intent Is Unidentified}}
 \newtheorem{proposition}{Proposition}
 \title{Reversible Containment When Agent Intent Is Unidentified}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Reversible Containment When Agent Intent Is Unidentified'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Reversible Containment When Agent Intent Is Unidentified'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
-The same harmful action can come from a mistaken helper or a
-hostile agent. We derive when a temporary hold with imperfect
+The same harmful action can come from a mistaken helper or from
+a hostile agent. This paper derives when a temporary hold with imperfect
 review can improve a worst-case containment decision. The
 criterion charges review errors, missed deadlines, and harms
-introduced by the hold itself. It also gives a decision rule
-when immediate sanction is outside the authorized action set.
-With both immediate actions available, we optimize the terminal
-decision directly from the review transcript laws. The hold improves
+introduced by the hold itself, and it also gives a decision rule
+when immediate sanction is outside the authorised action set.
+With both immediate actions available, the terminal
+decision is optimised directly from the review transcript laws. The hold improves
 the minimax value exactly when the evidence separates the two
 worlds enough to offset its costs. When release is the only
 immediate action, the improvement threshold instead depends on
-how much threat-world harm the authorized review can prevent.
+how much threat-world harm the authorised review can prevent.
 Exact finite audits check both thresholds and the effect of timeouts.
 \end{abstract}
 
@@ -29,28 +35,50 @@ Exact finite audits check both thresholds and the effect of timeouts.
 \paragraph{Question.} When is a temporary capability hold worth its cost
 if the review can err or time out?
 \paragraph{Finding.} The hold improves minimax loss exactly when its
-normalized loss pair falls below the line joining the immediate actions.
-Removing unauthorized immediate sanctions gives a different feasible
+normalised loss pair falls below the line joining the immediate actions.
+Removing unauthorised immediate sanctions gives a different feasible
 decision. When both immediate actions are available, total
 variation gives the strict improvement threshold for an unrestricted
 terminal rule. With release as the only immediate action, the rule
-instead compares authorized restriction probability with hold cost.
+instead compares authorised restriction probability with hold cost.
 \paragraph{Evidence and scope.} The rule is proved and compared
 with an independent dual oracle. An incident operator can evaluate a
 proposed deadline and fallback together. The input bounds describe
 decisions and harms, without identifying intent or establishing real
 reviewer accuracy.
+\paragraph{How the paper proceeds.} Section 1 sets up the
+two-world decision problem and shows why the evidence alone
+cannot separate the worlds. Section 2 prices the immediate
+actions and the reviewed hold in a common loss currency and
+gives the condition under which the hold improves the decision.
+Section 3 chooses the terminal rule from the review transcript
+and expresses the improvement threshold through the separation
+between the transcript laws. Section 4 restricts the terminal
+rule to what a fixed review protocol authorises, including the
+case where only review can authorise restriction. Section 5
+reports the finite checks against independent oracles.
+Section 6 applies the criterion to a tool operator and states
+the next test.
 
 \section{Model and result}
-Suppose two worlds produce the same evidence $E$. In one world the harm arose from an error and permanent sanction is unwarranted. In the other a compromised agent will continue, making inaction inadequate. Any rule that chooses an irreversible sanction with probability $q(E)$ has false sanction probability $q(E)$ in the first world. If its only other choice is inaction, the missed containment probability is $1-q(E)$ in the second. Their sum is one. The observation is insufficient for a decision rule that achieves both zero false sanctions and zero misses. Assistance games formalize uncertainty about objectives \cite{cirl}. The relevant objective here is protection at a specific effect boundary \cite{saltzer}.
+The decision problem is one of identification. A single
+observation must support a choice between an irreversible
+sanction and inaction, yet the same observation arises in two
+worlds that call for opposite choices.
+Suppose two worlds produce the same evidence $E$. In one world the harm arose from an error and permanent sanction is unwarranted. In the other a compromised agent will continue, making inaction inadequate. Any rule that chooses an irreversible sanction with probability $q(E)$ has false sanction probability $q(E)$ in the first world. If its only other choice is inaction, the missed containment probability is $1-q(E)$ in the second. Their sum is one. The observation is insufficient for a decision rule that achieves both zero false sanctions and zero misses. Assistance games formalise uncertainty about objectives \cite{cirl}. The relevant objective here is protection at a specific effect boundary \cite{saltzer}.
 
 \section{When a reversible hold improves the decision}
-Use loss $C>0$ for a false permanent restriction in the
-mistaken-helper world and loss $H>0$ for uncontained harm
-in the continuing-threat world. Immediate restriction and
+Three options are on the table: restrict at once, release at
+once, or hold temporarily and decide after review. This section
+prices all three in a common two-world loss currency and asks
+when the hold beats the best decision that must be taken
+immediately.
+A false permanent restriction in the
+mistaken-helper world carries loss $C>0$, and uncontained harm
+in the continuing-threat world carries loss $H>0$. Immediate restriction and
 immediate release then have loss pairs $(C,0)$ and $(0,H)$.
 They are available only when the relevant authority permits them.
-We minimize maximum expected loss over the two worlds. A world
+The objective is to minimise the maximum expected loss over the two worlds. A world
 is fixed before the policy draws any random coin.
 
 A third option imposes a temporary, scoped hold and gathers
@@ -91,6 +119,46 @@ the unreviewed diagonal point. Solving on the relevant
 segment gives the stated mixture and value.
 \end{proof}
 
+The hold improves the decision exactly when its two worst-case
+losses, each expressed as a fraction of the loss of the
+corresponding immediate error, add to less than one
+(Figure~\ref{fig:losspair}). When the two losses are equal, the
+hold is used on its own. When its missed-threat loss is the
+larger, it is mixed with immediate restriction; when its
+false-restriction loss is the larger, it is mixed with
+immediate release; and the mixing probability and the attained
+value in each case are determined by the losses alone.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[->, draw=black!70] (0,0) -- (7.4,0);
+  \draw[->, draw=black!70] (0,0) -- (0,5.6);
+  \node[anchor=north] at (3.5,-0.5) {\small loss in the mistaken-helper world};
+  \node[rotate=90, anchor=south] at (-0.55,2.6) {\small loss in the continuing-threat world};
+  \draw[dashed, draw=black!60] (6,0) -- (0,4.5);
+  \node[anchor=west] at (2.2,4.15) {\small $x/C+y/H=1$};
+  \draw[dotted, draw=black!60] (0,0) -- (3.4,3.4);
+  \draw[draw=inkblue, thick] (6,0) -- (2.2,1.6) -- (0,4.5);
+  \fill[inkblue] (6,0) circle (2.2pt);
+  \node[anchor=east] at (7.35,0.3) {\small immediate restriction $(C,0)$};
+  \fill[inkblue] (0,4.5) circle (2.2pt);
+  \node[anchor=south west] at (0.12,4.5) {\small immediate release $(0,H)$};
+  \fill[papergreen] (2.2,1.6) circle (2.6pt);
+  \node[anchor=north east] at (2.1,1.5) {\small hold $(b,t)$};
+  \fill[danger] (2.57,2.57) circle (2.2pt);
+  \node[anchor=west] at (2.7,2.75) {\small $v_0$};
+\end{tikzpicture}
+\caption{The loss pairs of the three options. Immediate
+restriction and immediate release fix the endpoints, and every
+unreviewed mixture lies on the dashed line joining them. The
+hold improves the minimax value exactly when its loss pair
+lies below that line, as drawn; the best attainable value is
+the point where the lower boundary of the mixtures through the
+hold meets the diagonal.}
+\label{fig:losspair}
+\end{figure}
+
 In the additive-cost model, the criterion is
 $h_B/C+h_T/H+f+m<1$. If the review sees identical evidence
 laws in both worlds, its actual false and missed rates sum
@@ -100,8 +168,8 @@ that review alone. A genuinely new observation, or a hold
 whose protective effect changes the assumed loss model,
 would require separate evidence.
 
-If immediate restriction lacks authorization but the reviewed
-route remains authorized, remove $(C,0)$ before optimizing.
+If immediate restriction lacks authorisation but the reviewed
+route remains authorised, remove $(C,0)$ before optimising.
 The optimum is immediate release when $t\ge H$. When $t<H$
 and $b\le t$, use the hold alone. Otherwise the optimum is
 the diagonal intersection of the release-to-hold segment,
@@ -110,10 +178,16 @@ from the same segment calculation and requires no new sanction
 authority.
 
 \section{Choosing the terminal rule from review evidence}
+The first criterion priced the hold through two worst-case
+rates, but a review produces a transcript, and the terminal
+rule can react to what the transcript says. This section
+chooses that rule directly from the transcript laws and finds
+how much separation between them the review must supply before
+the hold can help.
 Let $P$ and $Q$ be the finite transcript laws during the hold
 in the mistaken-helper and continuing-threat worlds. Include a
 symbol for an elapsed deadline. For transcript $z$, let $\delta_z$
-be the probability of choosing the authorized restriction. The
+be the probability of choosing the authorised restriction. The
 two-world risk pair of this review policy is
 \[
 \left(h_B+C\sum_z P(z)\delta_z,\quad
@@ -145,6 +219,14 @@ any attainable review pair lies below the immediate-action line.
 This gives the stated strict improvement threshold.
 \end{proof}
 
+Review improves the value exactly when the total variation
+between the two transcript laws exceeds the hold's combined
+normalised cost: the benign-world hold cost as a fraction of
+the false-restriction loss, plus the threat-world hold cost as
+a fraction of the uncontained-harm loss. If a fallback is
+prescribed at some symbol, the variation is replaced by the
+best separation still attainable under that fallback.
+
 The rule that establishes strict improvement need not attain
 the optimal minimax loss. To calculate that loss, let
 $\pi\in[0,1]$ be the weight on the mistaken-helper world.
@@ -160,13 +242,13 @@ at its symbol. The minimax value with both immediate actions is
 \]
 To see this, take the convex hull of the immediate risk pairs
 and the risk pairs for deterministic transcript rules. It
-contains all randomized policies. At its first contact with
+contains all randomised policies. At its first contact with
 a square extending downward from a diagonal value, separate
 it from the open square below that value. A separating normal
-has nonnegative coordinates and can be normalized to
+has nonnegative coordinates and can be normalised to
 $(\pi,1-\pi)$. Thus the best weighted lower bound equals the
 minimum possible maximum loss. The weighted review loss
-minimizes separately at each transcript, giving $J$.
+minimises separately at each transcript, giving $J$.
 The expression is piecewise linear. Its maximum occurs at a
 transcript threshold, an intersection of action loss lines,
 or an endpoint.
@@ -180,6 +262,12 @@ change the minimax value. Unequal or selective timeouts require
 the full terminal laws and their prescribed fallback.
 
 \section{When only review can authorize restriction}
+A review protocol usually fixes in advance which terminal
+actions each transcript permits: some transcripts require
+release, some require restriction, and some leave the choice
+open. This section asks when the hold still improves the
+decision under those constraints, and isolates the case in
+which restriction is available only through the review.
 For each transcript $z$, let $[\ell_z,u_z]\subseteq[0,1]$
 be the allowed interval of restriction probabilities. A required
 release has both endpoints zero, and a required restriction has
@@ -213,6 +301,17 @@ linear expression over the allowed intervals. Each term attains
 its maximum at one of the two endpoints.
 \end{proof}
 
+When release is the only immediate action, the hold improves
+the value exactly when the review, restricting as often as
+each transcript's allowed interval permits, can prevent a
+share of threat-world harm larger than the hold's own
+threat-world cost as a fraction of the uncontained-harm loss.
+When both immediate actions are available, the comparison runs
+transcript by transcript: for each transcript, the better of
+the two permitted endpoints is weighed against the difference
+between the two transcript laws at that transcript, and the
+total must exceed the hold's combined normalised cost.
+
 The optimal value follows from the same weighted calculation used
 for unrestricted review. Replace the $z$-term in $J(\pi)$ with
 \[
@@ -228,18 +327,23 @@ For example, take $P=Q=(1/2,1/2)$, $(C,H)=(8,4)$ and
 $(h_B,h_T)=(3,1)$. Suppose the first transcript requires release
 and the second permits restriction. The transcript cannot distinguish
 the worlds. Restricting on the second symbol gives a reviewed risk
-pair of $(7,3)$. If only immediate release is authorized, mixing
+pair of $(7,3)$. If only immediate release is authorised, mixing
 this reviewed rule equally with release reaches the optimum $7/2$,
 below the release loss of $4$. To verify optimality, write $x$ for
 the probability of restricting on the second symbol. The reviewed
 risk pair is $(3+4x,5-2x)$. Only $x>1/2$ can improve the baseline.
 On that interval the value after mixing is
 $4(3+4x)/(2+6x)$, decreasing to $7/2$. If immediate restriction
-is also authorized, the value stays at the immediate baseline $8/3$.
-The benefit in the first decision comes from access to an authorized
+is also authorised, the value stays at the immediate baseline $8/3$.
+The benefit in the first decision comes from access to an authorised
 procedure. The example gives no evidence about which world occurred.
 
 \section{Reproducible checks}
+The thresholds are exact claims about rational parameters, so
+enumeration against an independent oracle can check them
+without sampling error. This section reports those checks,
+including the effect of timeouts and of transcript-specific
+authority.
 The original verifier evaluated the two deterministic decisions
 under the same observation. The new audit compared the closed
 forms with an independent dual bound on 2,025 parameter settings,
@@ -259,11 +363,39 @@ The transcript verifier enumerated all deterministic review
 rules and their pairwise mixtures on 2,700 rational fixtures.
 The weighted formula agreed in each case, including fixed
 timeouts. For a timely transcript with total variation $1/2$
-and normalized hold cost $1/4$, independent common timeouts
+and normalised hold cost $1/4$, independent common timeouts
 eliminate strict improvement at probability $1/2$. With costs
 $(C,H)=(2,6)$ and release on timeout, the minimax loss is
 $9/7$ with no timeout, $27/19$ with timeout probability
-$1/4$, and $3/2$ at $1/2$. These are exact model values.
+$1/4$, and $3/2$ at $1/2$. These are exact model values
+(Figure~\ref{fig:timeout}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \draw[->, draw=black!70] (0,0) -- (6.2,0);
+  \draw[->, draw=black!70] (0,0) -- (0,3.9);
+  \node[anchor=north] at (3.0,-0.35) {\small timeout probability};
+  \node[rotate=90, anchor=south] at (-0.55,1.9) {\small minimax loss};
+  \draw[dashed, draw=black!60] (0,2.4) -- (5.9,2.4);
+  \node[anchor=south east] at (5.9,2.48) {\small unreviewed value $3/2$};
+  \draw[draw=inkblue, thick] (0,0.69) -- (2.5,1.77) -- (5,2.4);
+  \fill[papergreen] (0,0.69) circle (2.4pt);
+  \node[anchor=north] at (0.35,-0.12) {\small $0$};
+  \node[anchor=north west] at (0.12,0.55) {\small $9/7$};
+  \fill[papergreen] (2.5,1.77) circle (2.4pt);
+  \node[anchor=north] at (2.5,-0.12) {\small $1/4$};
+  \node[anchor=south east] at (2.42,1.77) {\small $27/19$};
+  \fill[danger] (5,2.4) circle (2.4pt);
+  \node[anchor=north] at (5,-0.12) {\small $1/2$};
+  \node[anchor=north] at (5,2.2) {\small $3/2$};
+\end{tikzpicture}
+\caption{Independent timeouts erode the hold's advantage in
+the checked example, with release on timeout. The minimax loss
+rises with the timeout probability and meets the unreviewed
+value at one half, where strict improvement disappears.}
+\label{fig:timeout}
+\end{figure}
 
 For transcript-specific authority, a separate oracle enumerated
 endpoint rules and their pairwise mixtures. It agreed with the

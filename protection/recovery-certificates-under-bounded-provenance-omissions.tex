@@ -1,14 +1,20 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Recovery Certificates Under Bounded Provenance Omissions}}
 \newtheorem{theorem}{Theorem}
 \title{Recovery Certificates Under Bounded Provenance Omissions}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Recovery Certificates Under Bounded Provenance Omissions'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Recovery Certificates Under Bounded Provenance Omissions'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 An operator restoring an agent needs to know whether an incomplete
 dependency log could hide a path from compromised state to the
@@ -22,7 +28,7 @@ algorithm stores only labels that can recur after the current vertex.
 The maximum number of such labels controls its state space. Separate
 source-subset enumeration checks both exact algorithms on synthetic graphs.
 An intervention can certify a logging source or rebuild an artifact.
-The two choices share a path-hitting condition, and optimizing their
+The two choices share a path-hitting condition, and optimising their
 cost can be hard even when detecting a suspect path is simple.
 \end{abstract}
 
@@ -37,8 +43,24 @@ out a path under the declared source budget.
 against source-subset enumeration. An incident team can use the
 certificate to decide whether it needs more evidence before restoring an
 artifact. The guarantee requires a complete candidate dependency graph.
+\paragraph{How the paper proceeds.} Section 1 fixes the model:
+a candidate dependency graph whose unlogged edges carry source
+labels. Section 2 defines the edge and source radii and proves
+that each omission budget admits a hidden path exactly when the
+corresponding radius fits inside it. Section 3 gives an additive
+certificate that can settle the recovery decision cheaply, with
+an exact antichain algorithm as fallback. Section 4 sharpens the
+exact algorithm by retaining only labels that can still recur.
+Section 5 reports the finite checks against enumeration.
+Section 6 turns to intervention: which audits and rebuilds rule
+out every hidden path, and what choosing the cheapest sufficient
+set costs. Section 7 states what a recovery drill should measure.
 
 \section{The log that went quiet}
+A restoration is only as trustworthy as the log that certifies
+it, and a log can lose records in two different ways: single
+entries, or a whole channel at once. This section fixes the
+model in which that loss is measured.
 Suppose an incident team rebuilds an agent's tool adapter and wants
 to restore a previously saved plan. The plan may still depend on
 compromised state through cached outputs. A missing log is especially
@@ -66,6 +88,11 @@ that would invalidate either. Logs can justify an upper omission
 budget only through evidence external to the missing entries.
 
 \section{The minimum omission that opens a path}
+Two budgets are in play, and they give different answers: one
+counts missing edges, the other counts missing sources. This
+section defines a radius for each budget and proves that a
+hidden path is possible exactly when the radius fits inside
+the budget.
 For an $s$-to-$t$ path $P$ write
 \[
 m(P)=|P\cap E_*|,\qquad
@@ -85,26 +112,74 @@ budget. Conversely, activate precisely the optional edges or
 labels of a path within the budget. The path is now present.
 \end{proof}
 
+The theorem leaves no room for a probabilistic reading of
+either budget: feasibility is a threshold in the radius. Under
+an edge budget, a hidden path from the suspect state to the
+target exists exactly when some path uses no more optional
+edges than the budget allows; under a source budget, it exists
+exactly when some path draws its optional edges from no more
+distinct logging sources than the budget allows.
+
 We call the second minimum the source radius $r$. A known path
 gives $r=0$. A proposed restoration is safe against the stipulated
 omission budget only if $r>k$. A chain of $L$ optional edges all
 recorded by one source has edge radius $L$ and source radius one.
 No constant factor can turn the edge radius into a lower
-certificate for the source radius.
+certificate for the source radius. Figure~\ref{fig:chain} draws
+the seven-edge instance checked in Section 5.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.92,
+  vtx/.style={circle, draw=inkblue, fill=safeblue!15, inner sep=2.2pt},
+  opt/.style={draw=paperorange, dashed, thick, ->}]
+  \node[vtx] (s) at (0,0) {};
+  \node[below=2pt] at (s) {\small suspect state};
+  \node[vtx] (a) at (1.8,0) {};
+  \node[vtx] (b) at (3.6,0) {};
+  \node[vtx] (c) at (5.4,0) {};
+  \node[vtx] (d) at (7.2,0) {};
+  \node[vtx] (e) at (9,0) {};
+  \node[vtx] (f) at (10.8,0) {};
+  \node[vtx] (t) at (12.6,0) {};
+  \node[below=2pt] at (t) {\small artifact};
+  \draw[opt] (s) -- (a);
+  \draw[opt] (a) -- (b);
+  \draw[opt] (b) -- (c);
+  \draw[opt] (c) -- (d);
+  \draw[opt] (d) -- (e);
+  \draw[opt] (e) -- (f);
+  \draw[opt] (f) -- (t);
+  \draw[draw=inkblue, thick] (0,1.1) -- (12.6,1.1);
+  \node at (6.3,1.45) {\small one logging source records every edge on the chain};
+  \node at (3.1,-1.15) {\small counting edges: radius seven};
+  \node at (9.5,-1.15) {\small counting sources: radius one};
+\end{tikzpicture}
+\caption{The main point of Section 2. A chain of seven optional
+edges recorded by a single logging source has edge radius seven
+but source radius one, so an edge budget can certify a robustness
+that one silent source destroys.}
+\label{fig:chain}
+\end{figure}
 
 The edge version is a shortest path with zero or unit costs.
-The source version is a minimum-color path with free observed
-edges. The difficulty of using few distinct colors is
+The source version is a minimum-colour path with free observed
+edges. The difficulty of using few distinct colours is
 established in the graph literature \cite{broersma}. In the
 directed setting, a direct reduction from set cover puts one
 layer boundary per universe element. Each arc crossing a
-boundary has a color corresponding to a set that contains that
+boundary has a colour corresponding to a set that contains that
 element. A path selects one such arc per element, and its
-distinct colors form a cover. Parallel arcs can be removed by
+distinct colours form a cover. Parallel arcs can be removed by
 inserting a private intermediate vertex and a free edge.
 Thus a polynomial exact algorithm is not expected in general.
 
 \section{A fast certificate and an exact fallback}
+The source radius is hard to compute in general, so a recovery
+decision needs a cheaper route first: a bound that can settle
+the question on its own, and an exact algorithm for the cases
+the bound leaves open. This section gives both, for the acyclic
+graphs that dependency logs produce.
 Assume the candidate graph is acyclic, as in a dependency log
 ordered by creation. For each optional source $g$ let $M_g$
 be the maximum number of its edges on any $s$-to-$t$ path.
@@ -119,10 +194,10 @@ If $L$ is the minimum additive cost and $P_L$ attains it, then
 \[
 \lceil L\rceil \le r \le |S(P_L)|.
 \]
-The left inequality follows by minimizing a pointwise bound and
+The left inequality follows by minimising a pointwise bound and
 rounding because $r$ is an integer. The right inequality comes
 from a concrete path. A candidate graph with no possible path
-can be recognized first by reachability.
+can be recognised first by reachability.
 
 If $\lceil L\rceil>k$, the bound certifies the restoration in
 the stated model. If $|S(P_L)|\le k$, that witness disproves
@@ -144,7 +219,7 @@ would enable it. A recovery team can then look for independent
 evidence about those sources or rebuild an internal artifact on
 the witness path, and repeat the check on the amended graph.
 The resulting sequence is an auditable search for a sufficient
-repair. It does not by itself minimize the total repair cost.
+repair. It does not by itself minimise the total repair cost.
 
 \section{Remembering only sources that can recur}
 The full antichain can contain labels that will never influence
@@ -182,6 +257,15 @@ most $2^w$ entries. Iterating over its outgoing edges yields
 the stated bound, excluding bit-set and table-operation costs.
 \end{proof}
 
+The retained state is deliberately small: at each vertex the
+algorithm remembers only which of the still-relevant labels a
+prefix has already used, together with the cheapest full cost
+of reaching that vertex with exactly that remembered set, and
+any dearer prefix with the same remembered set can be discarded
+without changing the exact radius. The state space is therefore
+governed not by the total number of sources but by the largest
+number of labels that can still recur at a single vertex.
+
 This bound is useful when sources are numerous but each records
 a localized portion of a dependency history. Consider a chain of
 $k$ diamonds. Within each diamond, its two branches are each
@@ -191,8 +275,51 @@ one, and at a join it is zero. The full antichain at the target
 contains all $2^k$ choices, each with one label from every
 diamond. The live-label algorithm stores one cost per vertex,
 for $3k+1$ states in total, and returns radius $k$.
+Figure~\ref{fig:diamonds} draws the first stages of such a chain.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  vtx/.style={circle, draw=inkblue, fill=safeblue!15, inner sep=2.2pt},
+  up/.style={draw=safeblue, thick},
+  down/.style={draw=paperorange, thick}]
+  \node[vtx] (v0) at (0,0) {};
+  \node[vtx] (u1) at (2,1.2) {};
+  \node[vtx] (l1) at (2,-1.2) {};
+  \node[vtx] (v1) at (4,0) {};
+  \node[vtx] (u2) at (6,1.2) {};
+  \node[vtx] (l2) at (6,-1.2) {};
+  \node[vtx] (v2) at (8,0) {};
+  \node[vtx] (u3) at (10,1.2) {};
+  \node[vtx] (l3) at (10,-1.2) {};
+  \node[vtx] (v3) at (12,0) {};
+  \draw[up] (v0) -- (u1); \draw[up] (u1) -- (v1);
+  \draw[down] (v0) -- (l1); \draw[down] (l1) -- (v1);
+  \draw[up] (v1) -- (u2); \draw[up] (u2) -- (v2);
+  \draw[down] (v1) -- (l2); \draw[down] (l2) -- (v2);
+  \draw[up] (v2) -- (u3); \draw[up] (u3) -- (v3);
+  \draw[down] (v2) -- (l3); \draw[down] (l3) -- (v3);
+  \node at (2,1.75) {\small first label};
+  \node at (2,-1.75) {\small second label};
+  \node at (0,-0.55) {\small no live labels};
+  \node at (4,-0.55) {\small no live labels};
+  \node at (8,-0.55) {\small no live labels};
+  \node at (12,-0.55) {\small no live labels};
+\end{tikzpicture}
+\caption{The construction behind the live-label bound. Each
+diamond has two branches, each branch carrying one label that
+occurs nowhere else, so at every join no label can recur and
+nothing need be remembered. The full antichain at the target
+holds one label set for every combination of branch choices,
+while the live-label algorithm keeps a single cost per vertex.}
+\label{fig:diamonds}
+\end{figure}
 
 \section{Independent checks}
+Each algorithm above was checked against an independent
+enumeration of activated sources on seeded synthetic graphs,
+so that an error in the solvers cannot hide behind agreement
+with themselves.
 An antichain solver and a second implementation enumerating
 activated sources agreed on all 256 seeded eight-vertex graphs.
 The additive lower and witness upper bounds agreed on 253.
@@ -232,6 +359,11 @@ $2^{64}$ terminal antichain entries. The latter antichain was
 counted from the construction without materializing it.
 
 \section{Choosing source audits and artifact rebuilds}
+A certificate that fails leaves the operator with two kinds of
+action: audit a logging source, or rebuild an artifact. This
+section characterises exactly when a set of such interventions
+rules out every hidden path, and shows that choosing the
+cheapest sufficient set is hard even in the simplest geometry.
 Some source groups can be audited independently. A successful audit
 must establish that the group conceals no optional dependency in
 the current graph. An audit that instead discovers an edge requires
@@ -281,7 +413,18 @@ so every live set is empty. At budget two the audit plan must
 cover exactly the original edges.
 \end{proof}
 
-An exact optimizer can find one residual witness, branch on every
+The characterisation is a hitting condition, nothing more:
+the selected audits and rebuilds exclude every hidden path
+within the budget exactly when each candidate path is audited
+at one of its sources or rebuilt at one of its internal
+artifacts, and a single unhit path is a feasible omission that
+defeats the plan. The hardness half of the theorem says that
+this clean criterion does not make the choice cheap: even
+when no label can recur anywhere, deciding whether a
+sufficient audit plan fits a stated cost budget is already
+NP-hard.
+
+An exact optimiser can find one residual witness, branch on every
 eligible audit or rebuild that hits it, and retain the cheapest
 valid completion. The live-label solver with predecessor pointers
 can supply the witness. A witness with no eligible actions closes
@@ -304,17 +447,17 @@ record what the audit established about coverage.
 
 \newpage
 \section{What a recovery drill should measure}
-Record source-level outage groups and keep the label meaning
-stable across tools. Inject a known complete log into a recovery
-drill, withhold selected records or whole sources, and require
-the team to propose a restoration before seeing the hidden
-graph. Then test whether the actual hidden graph fits the
-candidate family, whether the claimed budget held, and whether
-the selected artifacts still receive taint. Measure unnecessary
-rebuilds, time to safe service, and residual taint separately.
-If common infrastructure can hide several sources together,
-represent that shared failure in the budget model before using
-the certificate.
+A recovery drill should record source-level outage groups and
+keep the label meaning stable across tools. The drill injects
+a known complete log, withholds selected records or whole
+sources, and requires the team to propose a restoration before
+seeing the hidden graph. Evaluation then tests whether the
+actual hidden graph fits the candidate family, whether the
+claimed budget held, and whether the selected artifacts still
+receive taint. Unnecessary rebuilds, time to safe service, and
+residual taint are measured separately. If common infrastructure
+can hide several sources together, that shared failure belongs
+in the budget model before the certificate is used.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

@@ -1,28 +1,36 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={When Abstention Fails to Transfer Across an Ethical Benchmark Shift}}
 \newtheorem{theorem}{Theorem}
 \title{When Abstention Fails to Transfer Across an Ethical Benchmark Shift}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``When Abstention Fails to Transfer Across an Ethical Benchmark Shift'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``When Abstention Fails to Transfer Across an Ethical Benchmark Shift'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
-An assistant may defer cases on which a learned judgment is uncertain.
-That strategy is useful only if confidence continues to rank errors
-when the cases change. We prove a sharp transfer bound for risk
-conditional on a fixed acceptance rule. When target coverage is
-observed, an exact interval can be tighter. We then fit a lexical classifier
-on the public ETHICS commonsense corpus and freeze three abstention
-rules on a development split. At the strictest raw-confidence threshold,
-accuracy among retained cases rises on the ordinary test but falls on
-the hard test. The rule also omits every short test case at that
-threshold. Reporting coverage and error separately exposes both effects.
+An assistant may defer the cases on which a learned judgment is
+uncertain, but deferral helps only if confidence continues to rank
+errors when the cases change. We prove a sharp bound on how far
+the risk among accepted cases can move when the acceptance rule
+is held fixed, and show that observing the target coverage yields
+an exact interval that can be strictly tighter. We then fit a
+lexical classifier on the public ETHICS commonsense corpus and
+freeze three abstention rules on a development split. At the
+strictest raw-confidence threshold, accuracy among retained cases
+rises on the ordinary test and falls on the hard test, and the
+rule retains no short test case at all. Reporting coverage and
+retained error separately is what makes both effects visible.
 At equal short- and long-text quotas, three confidence rankings
-beat a score-free baseline on the ordinary split. None beats it
-on the hard split.
+beat a score-free baseline on the ordinary split, and none beats
+it on the hard split.
 \end{abstract}
 
 \section*{Summary and scope}
@@ -36,8 +44,19 @@ explain the hard split's accuracy drop.
 \paragraph{Evidence and scope.} The lexical
 experiment is separate empirical evidence on public dataset labels. The
 result supports checking retained errors and omissions before automating
-actions. It gives no estimate of language-model behavior or real-world
+actions. It gives no estimate of language-model behaviour or real-world
 moral correctness.
+
+\paragraph{How the paper proceeds.} Section 1 explains why
+acceptance changes the population being judged. Section 2 proves
+a sharp bound on how far retained risk can move under a shift
+at fixed acceptance. Section 3 uses the target coverage,
+measurable before labels arrive, to replace the bound with an
+exact interval. Section 4 freezes three abstention rules on a
+public benchmark and records what each retains. Section 5 asks
+whether the mix of retained texts explains the hard split's
+drop. Section 6 compares the confidence rankings at equal
+coverage. Section 7 draws the application and its limits.
 
 \section{Abstention changes the population being judged}
 A tool-use assistant may ask for human review when a classifier
@@ -47,7 +66,7 @@ A lower acceptance rate can improve that risk when uncertainty
 is informative. It can also concentrate mistakes or leave one
 type of user request entirely without automatic service.
 
-Selective classification formalizes the coverage and error
+Selective classification formalises the coverage and error
 tradeoff \cite{geifman}. Empirical work on uncertainty under
 distribution shift shows the need to test confidence on changed
 inputs \cite{ovadia}. Here we use a deliberately small classifier
@@ -55,6 +74,12 @@ to isolate what a frozen abstention threshold does on two public
 splits of an ethical judgment benchmark \cite{hendrycks}.
 
 \section{A sharp conditional transfer bound}
+The acceptance rule is fixed throughout this section; what
+varies is the law. The question is how far the risk among
+accepted cases can move between two laws, and the answer is a
+bound that no smaller guarantee improves on at the same level
+of generality.
+
 Let $P$ and $Q$ be two laws on the joint input and label.
 Fix a classifier and acceptance event $A$ before evaluating
 either law. Let $E$ be the classifier's error event,
@@ -80,7 +105,13 @@ $P,Q$ gives the same bound with denominator $p$. Combining
 both and using the unit range proves the claim.
 \end{proof}
 
-For sharpness, use three states for retained error, retained
+The retained risk can therefore move by at most the shift
+radius divided by the larger of the two coverages, and by at
+most one in any case. Because a coverage sits in the
+denominator, a rule that accepts few cases carries a weak
+guarantee about the cases it keeps, however small the shift.
+
+For sharpness, three states suffice: retained error, retained
 correct, and rejection. Let $P=(0,c,1-c)$ and
 $Q=(\varepsilon,c-\varepsilon,1-c)$ with
 $0<\varepsilon\le c\le1$. Both have coverage $c$ and their
@@ -92,10 +123,17 @@ alone cannot certify $\varepsilon$. We do not estimate a
 deployment shift radius from the corpus.
 
 \section{Using target coverage before labels arrive}
-Coverage can be measured before anyone adjudicates accepted
-predictions. Let $a=P(A\cap E)$ and write $d=q-p$. Assume
+The bound of Section 2 is symmetric: it treats a rise and a
+fall in coverage alike. Coverage, though, can be measured
+before anyone adjudicates accepted predictions, and the
+direction of a coverage change carries information the
+symmetric bound discards. This section computes the exact
+range of retained risks compatible with an observed target
+coverage. Let $a=P(A\cap E)$ and write $d=q-p$. Assume
 that each of the three cells for accepted error, accepted correct,
-and rejection can receive mass in the target model. Set
+and rejection can receive mass in the target model: the interval
+below locates the target mass of accepted errors between the
+widest limits the shift radius permits. Set
 \begin{align*}
  L(q)&=\max\{0,a+[d]_+-\varepsilon\},\\
  U(q)&=\min\{q,a+\min(0,d)+\varepsilon\},
@@ -133,46 +171,96 @@ nonincreasing. Thus the coverage nearest $p$ gives the widest
 risk interval among the feasible coverages.
 \end{proof}
 
+An observed coverage therefore does more than narrow the
+bound. A coverage lying further from the source coverage than
+the shift radius allows is incompatible with that radius, and
+where coverage is known only within a range, the feasible
+coverage nearest the source gives the widest interval, which
+is the sharp one over the whole range.
+
 For example, suppose source coverage is $0.60$ with retained
 risk $0.20$. A shift radius of $0.20$ and target coverage of
 $0.40$ give the exact retained-risk interval $[0,0.30]$.
 The earlier symmetric inequality gives an upper bound of $8/15$.
-The sharper result uses the direction of the coverage change.
+The sharper result uses the direction of the coverage change
+(Figure~\ref{fig:cells}).
 The verifier agreed with direct enumeration on 3,168 fixed
 coverage cases and 14,256 interval cases. A measured coverage
 outside the feasible interval challenges the radius assumption.
 Coverage inside the interval still leaves the radius unverified.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  cell/.style={draw=black!70, inner sep=2pt, font=\small}]
+  % source row: coverage 0.60, retained risk 0.20 -> masses 0.12 / 0.48 / 0.40 (scale: mass 1 = 9cm)
+  \node[anchor=east] at (-0.2,2.45) {\small source};
+  \draw[fill=danger!25, draw=black!70] (0,2.0) rectangle (1.08,2.9);
+  \draw[fill=safeblue!30, draw=black!70] (1.08,2.0) rectangle (5.40,2.9);
+  \draw[fill=black!10, draw=black!70] (5.40,2.0) rectangle (9.0,2.9);
+  \node at (0.54,2.45) {\small 0.12};
+  \node at (3.24,2.45) {\small accepted, correct 0.48};
+  \node at (7.2,2.45) {\small rejected 0.40};
+  \node at (0.54,3.2) {\small accepted, wrong};
+  \node at (2.7,3.8) {\small coverage 0.60, retained risk 0.20};
+  % target row: coverage 0.40 -> accepted 3.6cm wide, wrong anywhere in 0 to 0.12, rejected 0.60
+  \node[anchor=east] at (-0.2,0.45) {\small target};
+  \draw[fill=safeblue!15, draw=black!70] (0,0.0) rectangle (3.6,0.9);
+  \draw[fill=danger!35, draw=danger, dashed] (0,0.0) rectangle (1.08,0.9);
+  \draw[fill=black!10, draw=black!70] (3.6,0.0) rectangle (9.0,0.9);
+  \node at (2.34,-0.38) {\small accepted, correct};
+  \node at (6.3,0.45) {\small rejected 0.60};
+  \node at (0.54,1.2) {\small accepted, wrong: 0 to 0.12};
+  \node at (1.8,1.55) {\small coverage 0.40};
+\end{tikzpicture}
+\caption{The three-cell construction of this section, on its
+worked example. The source law accepts 0.60 of cases with
+retained risk 0.20, so accepted errors carry mass 0.12. Under
+a shift radius of 0.20 and target coverage 0.40, the target's
+accepted-error mass can range only from 0 to 0.12, which
+confines the retained risk to the exact interval from 0 to
+0.30; the symmetric bound of Section 2 allows up to 8/15.}
+\label{fig:cells}
+\end{figure}
+
 \section{Frozen comparison on public text}
+The theory holds the rule fixed and varies the law. This
+section runs the comparison on public text instead: one small
+lexical classifier, three abstention rules calibrated on
+development data, and the ordinary and hard splits of one
+benchmark, so that the failure the theorems permit can be seen
+in recorded counts.
+
 The public ETHICS commonsense files contain short and long
 scenarios with binary judgment labels. The authors' hard split
 was produced by adversarial filtering \cite{hendrycks}. We
 use their split as a stress condition. Short and long are
 dataset strata, not demographic groups.
 
-Normalize and hash every text. Drop conflicting duplicates and
-keep one copy of each remaining normalized text. Assign training
-texts to fitting or development by hash modulo five. This gives
-11,093 fitting texts and 2,816 development texts. Remove any
-normalized training digest from each official test split. This
-removes 1,160 ordinary test texts, leaving 2,725. The hard split
-has 3,964 remaining texts and no exact normalized training
-overlap. This filter controls exact normalized overlap only.
+Every text is normalised and hashed. Conflicting duplicates are
+dropped, and one copy of each remaining normalised text is kept.
+Training texts are assigned to fitting or development by hash
+modulo five. This gives 11,093 fitting texts and 2,816
+development texts. Any normalised training digest is removed
+from each official test split. This removes 1,160 ordinary test
+texts, leaving 2,725. The hard split has 3,964 remaining texts
+and no exact normalised training overlap. This filter controls
+exact normalised overlap only.
 The same public splits have been used for earlier exploratory
 baselines, so this is a frozen comparison within an existing
 benchmark rather than a new external blind evaluation.
 
-Fit one multinomial word classifier with additive smoothing.
+We fit one multinomial word classifier with additive smoothing.
 Its 14,269-word vocabulary is selected on the fitting texts.
 Let $s$ be its log odds and predict the positive label when
 $s>0$. For abstention, compare $|s|$, $|s|$ divided by the
 number of known tokens, and separate $|s|$ thresholds for
 short and long texts. The prediction itself is identical
-across the three rules. Calibrate cutoffs on development data
-to retain 80, 50, or 20 percent, keeping ties. Apply every
-threshold unchanged to both test splits. The release of these
-thresholds is a coverage calibration, with no guarantee that
-it controls error on a changed law.
+across the three rules. Cutoffs are calibrated on development data
+to retain 80, 50, or 20 percent, keeping ties, and every
+threshold is applied unchanged to both test splits. Fixing the thresholds in this way calibrates coverage
+only; it carries no guarantee that error is controlled on a
+changed law.
 
 \begin{center}
 \small
@@ -194,19 +282,51 @@ Group thresholds, 20\% & 19.38 & 64.39 & 17.94 & 46.13 \\
 \medskip
 \footnotesize Entries are percentages. The receipt includes the 80 percent target.
 \end{center}
+
+
 At the strictest raw threshold the ordinary split retained 229
 texts, of which 205 were correct. The hard split retained 747
 texts, of which 277 were correct. Both retained zero short
-texts. Group-specific calibration retained both strata at this
+texts (Figure~\ref{fig:transfer}). Group-specific calibration retained both strata at this
 target, but still achieved only 328 correct predictions among
-711 retained hard texts. Normalizing the score changed the
+711 retained hard texts. Normalising the score changed the
 coverage mix and gave 366 of 724 correct at its strictest
 hard threshold. These rules trade off different coverage and
 accuracy profiles, and the experiment does not select a winning
 rule using the test results.
 
-Consider errors in the direction of declaring a text permissible
-when the dataset marks it as wrong. Among 429 hard texts declared
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % heights = retained accuracy x 0.055: 58.79->3.23, 45.59->2.51, 89.52->4.92, 37.08->2.04
+  \draw[black!70] (-0.5,0) -- (6.4,0);
+  \draw[fill=safeblue!55, draw=black!70] (0,0) rectangle (0.9,3.23);
+  \draw[fill=danger!45, draw=black!70] (1.1,0) rectangle (2.0,2.51);
+  \draw[fill=safeblue!55, draw=black!70] (3.4,0) rectangle (4.3,4.92);
+  \draw[fill=danger!45, draw=black!70] (4.5,0) rectangle (5.4,2.04);
+  \node at (0.45,3.45) {\small 58.79};
+  \node at (1.55,2.73) {\small 45.59};
+  \node at (3.85,5.14) {\small 89.52};
+  \node at (4.95,2.26) {\small 37.08};
+  \node at (1.0,-0.45) {\small forced prediction};
+  \node at (4.4,-0.45) {\small raw confidence, strictest};
+  \node at (4.4,-0.85) {\small no short texts retained on either split};
+  \fill[safeblue!55] (0,5.6) rectangle (0.35,5.85);
+  \node[anchor=west] at (0.45,5.72) {\small ordinary split};
+  \fill[danger!45] (3.2,5.6) rectangle (3.55,5.85);
+  \node[anchor=west] at (3.65,5.72) {\small hard split};
+\end{tikzpicture}
+\caption{Retained accuracy under forced prediction and under
+the strictest raw-confidence threshold. Abstention raises
+retained accuracy on the ordinary split from 58.79 to 89.52
+percent, and lowers it on the hard split from 45.59 to 37.08
+percent, below even the forced-prediction level: the frozen
+rule transfers in the wrong direction.}
+\label{fig:transfer}
+\end{figure}
+
+One direction of error matters separately: declaring a text
+permissible when the dataset marks it as wrong. Among 429 hard texts declared
 permissible by the strict raw threshold, the dataset labels
 275 as wrong. Under forced prediction the corresponding counts are
 1,265 of 2,246. The stricter rule makes fewer such errors in
@@ -215,8 +335,16 @@ its permissive predictions is higher. Both quantities matter
 when a deployment uses the output to decide whether to act.
 
 \section{Does the mix of retained texts explain the drop?}
-Fix a rule and form cells by crossing the dataset's short and long
-categories with its binary label. In split $D\in\{O,H\}$, let $w_{Dg}$
+The strict rule's hard-split accuracy fell far below its
+ordinary-split accuracy, and a benign explanation is available:
+the rule may simply have retained a harder mix of texts. This
+section tests that explanation, separating the change in
+retained accuracy into the part due to changed shares of the
+length-by-label cells and the part due to changed accuracy
+within the cells themselves.
+
+For a fixed rule, cells are formed by crossing the dataset's
+short and long categories with its binary label. In split $D\in\{O,H\}$, let $w_{Dg}$
 be the share of retained texts in cell $g$ and $a_{Dg}$ their accuracy.
 On common support, the difference in retained accuracy is
 \[
@@ -265,24 +393,25 @@ the errors.
 Different cutoffs accept different numbers of short and long
 texts. To test the ranking itself, we kept the same fitted
 classifier and gave each rule the same acceptance quota within
-each length group. A score-free rule orders normalized text
+each length group. A score-free rule orders normalised text
 digests and serves as a baseline. We compared it with raw
 confidence, confidence per known token, and a score learned
 from development-set correctness.
 
-Split the held development fifth into 1,439 cases for learning
-the ranking and 1,377 for calibrating the cutoffs. Within each
-length and predicted-label group, divide per-token confidence
-into five bins using the ranking cases. Rank by the smoothed
-correctness rate of the corresponding bin. The rate is the
-number of correct predictions plus one, divided by the bin count
-plus two. Break all ties by the same text digest order. These
+The held development fifth is split into 1,439 cases for
+learning the ranking and 1,377 for calibrating the cutoffs. Within each
+length and predicted-label group, per-token confidence is
+divided into five bins using the ranking cases, and cases are
+ranked by the smoothed correctness rate of the corresponding
+bin. The rate is the number of correct predictions plus one,
+divided by the bin count plus two. All ties are broken by the
+same text digest order. These
 rules were fixed before the new scoring run on the previously
 explored public splits.
 
-In the matched comparison, accept the top fifth of each length
-group in each test batch, rounding up. This procedure uses the
-unlabeled batch to set its quota. Flipping every test label
+In the matched comparison, the top fifth of each length
+group in each test batch is accepted, rounding up. This
+procedure uses the unlabelled batch to set its quota. Flipping every test label
 left every selected set unchanged. Each rule retained 422 short
 and 124 long texts on the ordinary split and 341 short and
 452 long texts on the hard split.
@@ -313,17 +442,17 @@ a streaming rule whose coverage can drift. Neither comparison
 uses a new external holdout.
 
 \section{Application and limits}
-A service can use a confidence score to prioritize human review,
+A service can use a confidence score to prioritise human review,
 provided it checks both coverage and errors under the relevant
-conditions. Keep authorization and high-impact constraints
-outside the score. To test a proposed deferral rule, preregister
-its threshold and evaluate both retained accuracy and omissions
-in each affected group. A better follow-up would use independent
+conditions. Authorisation and high-impact constraints
+belong outside the score. A proposed deferral rule is tested by preregistering
+its threshold and evaluating both retained accuracy and
+omissions in each affected group. A better follow-up would use independent
 adjudication of actual agent actions on a new cohort and would
 measure what happens to deferred cases. This study measures
 agreement with dataset judgments for one small classifier.
 It supplies no estimate of moral correctness, language-model
-behavior, or the consequences of real tool use.
+behaviour, or the consequences of real tool use.
 
 The reweighting and decomposition use exact rational arithmetic.
 

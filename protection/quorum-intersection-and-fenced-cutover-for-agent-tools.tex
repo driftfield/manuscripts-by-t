@@ -1,50 +1,77 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Quorum Intersection and Fenced Cutover for Agent Tools}}
 \newtheorem{theorem}{Theorem}
 \title{Quorum Intersection and Fenced Cutover for Agent Tools}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Quorum Intersection and Fenced Cutover for Agent Tools'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Quorum Intersection and Fenced Cutover for Agent Tools'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 Two configurations can each satisfy their own quorum rule while
 permitting disjoint certificates across a membership change.
 We give exact minimum intersections for direct, staged, and
-joint threshold certificates. A single median determines the
-joint minimum. For two stages that may coexist, these minima
+joint threshold certificates, with a single median determining
+the joint minimum. For two stages that may coexist, these minima
 determine whether the common signers must include someone outside
-the fault budget. Exhaustive signer-set checks verify the formulas
-on small committees. A separate finite model tests how a sink
-can end old authority before accepting a new epoch while
+the fault budget, and exhaustive signer-set checks verify the
+formulas on small committees. A separate finite model tests how
+a sink can end old authority before accepting a new epoch while
 preserving the record of earlier irreversible effects. For
 collective effects, closure and prior absence depend on different
-families of sink sets. Exact evidence cuts identify when partial
-acknowledgments suffice. A local SQLite experiment exercises
-transaction ordering and interrupted acknowledgments.
+families of sink sets, and exact evidence cuts identify when
+partial acknowledgements suffice. A local SQLite experiment
+exercises transaction ordering and interrupted acknowledgements.
 \end{abstract}
 
 \section*{Summary and scope}
 \paragraph{Question.} How much overlap and terminal evidence are needed
-when changing the signers that authorize an effect?
-\paragraph{Finding.} Exact threshold intersections characterize whether
+when changing the signers that authorise an effect?
+\paragraph{Finding.} Exact threshold intersections characterise whether
 certificate pairs must share an honest signer. Sink closure prevents
 later old effects. Final occupancy evidence is separately needed to avoid
 duplicating an earlier irreversible effect.
 \paragraph{Evidence and scope.} The overlap formulas and cutover
 rule are supported by exact set and interleaving checks. They apply to
-authorization gates that enforce durable signer and sink rules, without
+authorisation gates that enforce durable signer and sink rules, without
 establishing a deployed consensus protocol.
+\paragraph{How the paper proceeds.} Section 1 fixes the
+two-committee model and the condition under which a pair of
+certificate families rules out conflicting certificates.
+Section 2 computes the exact minimum intersection for each
+kind of certificate pair. Section 3 adds availability while
+signers withhold, and shows what a single equivocator can
+defeat. Section 4 moves to the effect sinks, where closing
+the old epoch and proving that no old effect already committed
+are separate questions with separate exact bounds. Section 5
+reports the exhaustive checks and the local transaction
+experiment. Section 6 applies the criteria to an agent tool
+and states the next test.
 
 \section{What needs to intersect}
+A membership change is safe only if the certificates issued
+before it and the certificates issued after it cannot authorise
+conflicting effects. This section fixes the model in which that
+requirement becomes exact: two committees, a threshold for each,
+and a bound on the number of signers who may equivocate.
+
 Let the old committee $A$ have size $m$ and the new committee
 $B$ have size $n$, with $s=|A\cap B|$. The old and new thresholds
 are $a$ and $b$, respectively, each positive and no greater than
 its committee size. A joint certificate is a subset of $A\cup B$
 with at least $a$ signers in $A$ and at least $b$ in $B$. A signer
-in the intersection contributes to both thresholds.
+in the intersection contributes to both thresholds. Three pools
+of signers matter throughout: those only in the old committee,
+those only in the new committee, and the shared signers, who
+count towards both thresholds.
 
 Raft uses majorities in both configurations during joint consensus
 \cite{raft}. Byzantine quorum systems require an intersection
@@ -55,10 +82,16 @@ and every other signer durably refuses to sign conflicting
 effects. Under these assumptions, a pair of certificate families
 rules out conflicting certificates exactly when its minimum
 intersection exceeds $f$. If the minimum is at most $f$, the
-common signers in a minimizing pair may all equivocate and the
+common signers in a pair attaining the minimum may all equivocate and the
 disjoint remaining signers can each sign one effect.
 
 \section{Exact thresholds}
+Each kind of certificate pair forces some overlap between the
+signer sets, because every certificate must fill its thresholds
+from a limited pool of signers. This section computes the least
+overlap that each pair can have, as a closed form in the
+committee sizes, the size of the shared pool, and the thresholds.
+
 Write $[x]_+=\max(0,x)$, $p=m-s$, and $q=n-s$. Let $I_{AB}$,
 $I_{AJ}$, $I_{JB}$, and $I_{JJ}$ denote the minimum signer
 intersections for old/new, old/joint, joint/new, and joint/joint.
@@ -106,20 +139,42 @@ that the exact minimum for fixed $T$ is
 $[T-s]_++[\alpha-T]_++[\beta-T]_+$.
 The slope starts at $-2$ and increases by one at each
 breakpoint $s,\alpha,\beta$, counting multiplicities. A median
-minimizes the expression, and clamping it to the feasible
+minimises the expression, and clamping it to the feasible
 interval preserves optimality. All endpoints and breakpoints
 are integers, so the minimum is attained at a feasible integer.
 \end{proof}
 
+The four minima are exact rather than bounds: in each case,
+certificates attaining the stated overlap exist. Two
+certificates from different committees must overlap by at least
+the amount by which their thresholds together exceed the pool
+of distinct signers available to both. A joint certificate is
+forced to draw a determined minimum from each committee, and
+the mixed minima follow by the same filling argument. For two
+joint certificates the computation reduces to a single median,
+taken over the size of the shared pool and, for each committee,
+twice its threshold less the size of its exclusive pool, and
+clamped to the range the two shared counts can jointly take.
+The three positive parts of the formula are then the forced
+overlap within the shared pool and the forced overlaps within
+each exclusive pool.
+
 \section{Availability and a single equivocator}
+Intersection on its own does not make a cutover usable: a
+committee that cannot gather its threshold while some signers
+withhold authorises nothing at all. This section imposes
+availability alongside intersection, derives the strongest
+thresholds the two requirements allow, and shows exactly what
+one equivocator can still defeat.
+
 A joint certificate remains possible under every withholding of
 at most $f$ signers, with $f<\min(m,n)$, exactly when
 $a\le m-f$ and $b\le n-f$. Sufficiency follows because enough
 signers remain in each committee. Necessity follows by placing
 all $f$ omissions inside one committee. Among thresholds meeting
-these inequalities, the largest ones maximize the direct
+these inequalities, the largest ones maximise the direct
 minimum, giving $[s-2f]_+$. Thus concurrent old and new
-authorization with a guaranteed honest common signer under
+authorisation with a guaranteed honest common signer under
 these availability conditions requires $s\ge 3f+1$.
 
 The same-epoch minima are $[2a-m]_+$ for two old certificates
@@ -146,11 +201,57 @@ For disjoint four-member committees with threshold three,
 the minima are $(0,2,2,4)$. With one potentially faulty
 signer, adjacent phases have an honest intersection, but old
 and new alone still have none.
+Figure~\ref{fig:pools} lays out the three signer pools and the
+two certificates of the shared-membership example.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  signer/.style={circle, draw=inkblue, fill=white, inner sep=2.2pt, font=\small}]
+  \draw[fill=safeblue!12, draw=black!60, rounded corners=2pt] (0,0) rectangle (3.6,2.3);
+  \draw[fill=papergreen!14, draw=black!60, rounded corners=2pt] (4.0,0) rectangle (6.4,2.3);
+  \draw[fill=paperorange!14, draw=black!60, rounded corners=2pt] (6.8,0) rectangle (10.4,2.3);
+  \node at (1.8,1.95) {\small old committee only};
+  \node at (5.2,1.95) {\small shared};
+  \node at (8.6,1.95) {\small new committee only};
+  \node[signer] at (1.1,0.95) {A};
+  \node[signer] at (2.5,0.95) {B};
+  \node[signer, draw=danger, thick] at (5.2,0.95) {C};
+  \node[signer] at (7.5,0.95) {D};
+  \node[signer] at (8.9,0.95) {E};
+  \node[anchor=east] at (-0.15,-0.75) {\small first joint certificate};
+  \node[anchor=east] at (-0.15,-1.45) {\small second joint certificate};
+  \fill[safeblue] (0.95,-0.90) rectangle (1.25,-0.60);
+  \fill[papergreen] (5.05,-0.90) rectangle (5.35,-0.60);
+  \fill[paperorange] (7.35,-0.90) rectangle (7.65,-0.60);
+  \fill[safeblue] (2.35,-1.60) rectangle (2.65,-1.30);
+  \fill[papergreen] (5.05,-1.60) rectangle (5.35,-1.30);
+  \fill[paperorange] (8.75,-1.60) rectangle (9.05,-1.30);
+  \draw[danger, dashed, thick, rounded corners=2pt] (4.75,-1.85) rectangle (5.65,1.35);
+  \node[anchor=west] at (5.8,-1.7) {\small the only common signer};
+\end{tikzpicture}
+\caption{The three signer pools for the example of this
+section, in which the old and new committees share exactly one
+signer. Each joint certificate needs a majority from both
+committees, and the two certificates drawn here meet only at
+the shared signer, who is ringed. A single equivocator in the
+shared pool therefore defeats the honest-intersection
+requirement, even between two joint certificates.}
+\label{fig:pools}
+\end{figure}
 
 \section{Closing the old epoch at the effect sinks}
+Honest intersection governs who may sign, but it does not by
+itself stop an old certificate from committing late at a sink
+that still honours the old epoch. This section therefore moves
+to the effect sinks. It determines when the coordinator can
+know that the old epoch is closed, and what further evidence a
+new effect needs before it may proceed as the unique commit
+for its key.
+
 Chubby's sequencers attach a generation to a lock and allow
 the effect server to reject stale use \cite{burrows}. In the
-following model, the authorization service knows the complete
+following model, the authorisation service knows the complete
 set of sinks that may still commit an old effect. It freezes
 issuance of old rights or enforces a ceiling on every old
 right's lifetime before activation. Each trusted sink checks
@@ -183,7 +284,39 @@ has closure evidence for both at time nine. A prior absence
 report from the first sink may still be stale, since it could
 have committed between the report and time nine. This remains
 possible even if the old and new signer sets each met their
-own quorum rule.
+own quorum rule. Figure~\ref{fig:closure} plots the evidence.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[black!40] (0,2.4) -- (10.5,2.4);
+  \draw[black!40] (0,1.0) -- (10.5,1.0);
+  \node[anchor=east] at (-0.2,2.4) {\small sink one};
+  \node[anchor=east] at (-0.2,1.0) {\small sink two};
+  \fill[inkblue] (6.75,2.4) circle (2.2pt);
+  \node[anchor=south east] at (6.6,2.55) {\small hard cutoff 9};
+  \fill[papergreen] (8.25,2.4) circle (2.2pt);
+  \node[anchor=north] at (8.25,2.25) {\small fence proof 11};
+  \draw[papergreen, thick] (6.75,2.4) circle (5pt);
+  \fill[papergreen] (6.0,1.0) circle (2.2pt);
+  \node[anchor=south east] at (5.85,1.15) {\small fence proof 8};
+  \fill[inkblue] (9.75,1.0) circle (2.2pt);
+  \node[anchor=south] at (9.75,1.15) {\small hard cutoff 13};
+  \draw[papergreen, thick] (6.0,1.0) circle (5pt);
+  \draw[inkblue, dashed, thick] (6.75,-0.4) -- (6.75,3.55);
+  \node[anchor=west] at (6.9,3.5) {\small old epoch known closed};
+  \draw[->, black!50] (0,-0.4) -- (10.6,-0.4);
+  \node[anchor=north east] at (10.6,-0.5) {\small time};
+\end{tikzpicture}
+\caption{Closure evidence for the two-sink example of this
+section. Each sink contributes the earlier of its hard cutoff
+and the time its fence proof reached the coordinator, ringed
+here; the contributions are nine and eight, so the old epoch
+is known closed at time nine. The later item at each sink, a
+fence proof at eleven on one sink and a cutoff at thirteen on
+the other, does not delay closure.}
+\label{fig:closure}
+\end{figure}
 
 Closing the old epoch prevents future old commits. A new
 commit that must be unique across both epochs also needs
@@ -242,14 +375,30 @@ can still belong to a past commit consistent with those observations.
 After the first bound, the closed sinks meet every required live set.
 An old commit would require a live sink in that closed set, which is
 impossible. Before the bound, an unhit live set remains. The stated
-realizability assumption supplies a continuation with an old commit.
+realisability assumption supplies a continuation with an old commit.
 For past effects, every possible footprint meets the set of observed
 terminal absences after the second bound. A prior commit would then
 contradict an absence record. Before that bound, there is a footprint
-containing no such record, and the realizability assumption supplies
+containing no such record, and the realisability assumption supplies
 a compatible old commit. The first time every set is hit is the latest
 of the first-hit times, giving both formulas.
 \end{proof}
+
+Closure and prior absence are certified by the same shape of
+bound applied to different evidence. For closure, each live
+set contributes the earliest time at which one of its sinks is
+certified closed, and closure is certified once the latest of
+those times has passed, since every set that could still
+commit has by then lost a member. For prior absence, each
+possible footprint contributes the earliest time at which one
+of its sinks produced a terminal absence record, and absence
+is certified once the latest of those times has passed, since
+every footprint a past commit could have left has by then met
+a record excluding it. Both bounds are exact under the stated
+realisability assumptions: at any earlier time some live set
+has no certified member, or some footprint has no absence
+record, and the gap can be realised by a history consistent
+with everything the coordinator has observed.
 
 With $n$ sinks and every $q$-sink subset allowed as a live set,
 $n-q+1$ closure proofs suffice. In a five-sink example, take
@@ -266,17 +415,24 @@ at time two. Another closes at time three. At time four the last
 sink can add a valid old signature to the saved one. A gate that
 checks only the signatures can still accept the old effect.
 The live-set calculation applies only if the commit protocol
-itself enforces the required epoch checks at linearization.
+itself enforces the required epoch checks at linearisation.
 
 \section{Reproducible checks}
+The claims of the preceding sections are finite statements
+about signer sets, interleavings, and record footprints, so
+each can be tested exhaustively at small sizes rather than
+trusted on the strength of its derivation. This section
+reports those checks, and a local experiment that exercises
+the commit ordering in a real store.
+
 The original three-by-three fixture had five disjoint pairs
-among nine old/new majority pairs. The generalized check
+among nine old/new majority pairs. The generalised check
 compared the closed forms with enumerated signer sets on 74
 committee layouts. All 3,216 minimum-overlap comparisons and
 3,468 availability checks agreed. This is a finite check of
 the certificate arithmetic.
 
-A separate state search modeled two sinks, one conflict key,
+A separate state search modelled two sinks, one conflict key,
 finite deadlines, and delayed terminal records. The proposed
 rule reached 2,677 states with neither an old commit after
 activation nor a new commit duplicating an old one. Requiring
@@ -296,6 +452,10 @@ predicted. These counts describe finite models of the declared
 commit and record rules.
 
 \subsection{A local transaction and crash experiment}
+The state search treats commits and fences abstractly. This
+experiment checks that a concrete store enforces the same
+ordering when processes exit at the commit boundary.
+
 We implemented the effect boundary as a database row with a
 conflict key. An effect starts a SQLite write transaction,
 checks the epoch and key, and inserts the row before committing.
@@ -309,7 +469,7 @@ and write-ahead-log modes, with full synchronous writes. An old
 transaction that acquired the write lock first prevented the
 fence from acquiring it. After the old commit, the fence observed
 the occupied key. Once the fence committed, the old epoch could
-no longer insert a different key. A fresh authorized key could
+no longer insert a different key. A fresh authorised key could
 still commit under the new epoch.
 
 Eight child processes exited at specified points before or after
@@ -321,10 +481,10 @@ a post-commit fence exit preserved the new epoch and rejected
 an old request. Reopening after a pre-commit fence exit retained
 the old epoch until a later successful fence.
 
-Two negative controls exercised the modeled failures. A process
+Two negative controls exercised the modelled failures. A process
 that cached authority before fencing could insert an old-epoch row
 after the fence if its later transaction skipped the epoch check.
-A coordinator that inferred absence from a lost acknowledgment
+A coordinator that inferred absence from a lost acknowledgement
 could commit the same key in a separate store, whose local key
 index could not see the original row. The correct route admitted
 a new write only after a terminal absence record from the old
@@ -333,11 +493,11 @@ They leave authentication, hardware power loss and effects outside
 the database to separate experiments.
 
 \section{Application and next test}
-An agent tool that authorizes sensitive writes can compare the
+An agent tool that authorises sensitive writes can compare the
 minimum overlap of every certificate pair its sink may accept.
-If the tool uses staged authorization with small shared membership,
+If the tool uses staged authorisation with small shared membership,
 it needs a durable fence that prevents old-only certificates
-from authorizing effects once new-only authority is active.
+from authorising effects once new-only authority is active.
 Replayed certificates, disconnected sinks, and signer-state
 loss can invalidate that ordering. The arithmetic assumes the
 same durable conflict rule at every phase and says nothing

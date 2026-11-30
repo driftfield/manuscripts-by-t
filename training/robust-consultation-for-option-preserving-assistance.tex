@@ -1,14 +1,20 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Robust Consultation for Option-Preserving Assistance}}
 \newtheorem{proposition}{Proposition}
 \title{Robust Consultation for Option-Preserving Assistance}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Robust Consultation for Option-Preserving Assistance'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Robust Consultation for Option-Preserving Assistance'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 Acting immediately can consume an option that a beneficiary would
@@ -32,14 +38,34 @@ prices the loss of one question slot.
 which already permitted option to use?
 \paragraph{Finding.} The value depends on the joint uncertainty
 about preferences and reply quality. Its convex hull gives a
-sharp guarantee, and randomizing between asking and acting can
+sharp guarantee, and randomising between asking and acting can
 improve that guarantee.
 \paragraph{Evidence and scope.} Exact checks cover
 rectangular and coupled models. The fitted comparison uses
 synthetic costs and labels. A reply can inform the choice
-within the authorized menu, and permission is checked separately.
+within the authorised menu, and permission is checked separately.
+\paragraph{How the paper proceeds.} Section 1 sets up the
+two-stage choice between acting at once and preserving the
+menu while asking, and gives the cost threshold at which the
+second route wins. Section 2 evaluates that threshold in a
+two-state example. Section 3 lets the preference probability
+and the reply reliability range independently over a rectangle
+and derives the optimal worst-case payoff. Section 4 replaces
+the rectangle with an arbitrary finite scenario set and reads
+the exact value off its convex hull. Section 5 caps the rate
+at which questions may be asked and prices the cap. Section 6
+converts the cap into a hard quota over a finite batch, where
+the scenario may respond to the remaining quota. Section 7
+turns the results into training examples. Section 8 reports
+the exact verification and states the limits of the model.
+Section 9 trains the threshold rule as a policy and compares
+it with always asking and never asking.
 
 \section{Why keeping an option changes the decision}
+Asking before acting is worth its cost only when acting at
+once destroys something the beneficiary values: an option that
+a later, better-informed choice would have used. This section
+makes the comparison precise in a two-stage model.
 An assistant can offer two possible ways to resolve a problem,
 prepare either one, or commit to one immediately. Suppose permitted
 actions form the same finite menu $\mathcal A$ in each state
@@ -65,26 +91,39 @@ The right side is nonnegative.
 Subtract $V_0$ from $V_1$. For every fixed action the statewise
 maximum is at least its utility, so expectation dominates the
 best fixed action. Equality holds whenever the same action
-maximizes in every positive-probability state.
+maximises in every positive-probability state.
 \end{proof}
 
+The threshold is exact in both directions: preserving the
+menu and learning the state before acting strictly beats the
+best immediate action precisely when the price of asking is
+below the expected gain from matching the action to the state.
+That gain is never negative, because the action that is best
+in each state remains available once the state is known.
+
 \section{An exact threshold}
-Take two equally likely states. A tailored choice yields $4$
+The threshold of Section 1 is easiest to read where every
+quantity can be computed by hand. With two equally likely
+states, a tailored choice yields $4$
 and the wrong choice yields $-2$. An immediate commitment gives
 $1$, while perfect information yields $4$ before cost. The
 threshold is $3$. At cost $2$ the reversible route is better,
 and at cost $4$ acting immediately has higher expected utility
-within this toy contract. With a symmetric answer channel of
+in this example. With a symmetric answer channel of
 accuracy $\rho\geq1/2$, using the indicated option yields
 $6\rho-2$. Its improvement before cost is $6\rho-3$. A
 bare instruction to always ask would lose in several of these
 cases.
 
 \section{When consultation reliability is uncertain}
+The first two sections assumed that a reply reveals the state
+perfectly. A real reply can be wrong, and the beneficiary's
+likely preference may itself be known only within a range, so
+the policy has to be chosen against the worst case in both.
 Suppose both actions are permitted and exactly one matches the
-beneficiary's state. Normalize the matching and mismatching payoffs
-to one and zero, respectively, and write $d\ge0$ for consultation
-cost in those units. Let $p$ be the probability that option one
+beneficiary's state. The matching and mismatching payoffs are
+normalised to one and zero, respectively, and $d\ge0$ denotes
+consultation cost in those units. Let $p$ be the probability that option one
 matches. The binary answer is correct with the same probability
 $r$ in either state. A scenario $(p,r)$ is fixed before the policy
 draws any private random coin. The policy knows the uncertainty
@@ -118,6 +157,14 @@ among policies cannot exceed the highest payoff there. Since
 $d\ge0$, the claimed formula follows.
 \end{proof}
 
+When the two uncertainties range independently, the best
+guarantee is the largest of five values: what each immediate
+option secures at the unfavourable end of the preference range,
+what an even mixture of the two immediate options secures in
+every scenario, and what following or reversing the reply
+secures at the unfavourable end of the reliability range, with
+the cost of asking deducted from the last two.
+
 The rectangle can be too pessimistic if the weak regimes for
 immediate action and consultation cannot occur together. For
 example, at $d=1/10$ take the two scenarios
@@ -132,6 +179,11 @@ The enclosing rectangle gives only $11/20$, as it permits
 low values of both $p$ and $r$ at once.
 
 \section{The exact value of a joint scenario set}
+A rectangle lets the two uncertainties be worst at once, and
+the example of Section 3 shows that this understates the
+guarantee when the joint evidence rules the combination out.
+This section therefore allows any finite scenario set and
+works with its convex hull.
 Let $S$ be any finite nonempty set of pairs $(p,r)$ under the
 same symmetric answer and cost assumptions. For a fixed
 policy, its expected payoff is affine in these two coordinates.
@@ -148,7 +200,7 @@ The optimal worst-case expected payoff is
 \end{proposition}
 \begin{proof}
 The finite game has four pure policies and the scenarios in
-$S$ as its opposing choices. A randomized policy is a probability
+$S$ as its opposing choices. A randomised policy is a probability
 vector over the four policies. Linear-programming duality
 equates its best worst-case payoff to the smallest best-policy
 payoff under a mixture of scenarios. The mixture is represented
@@ -158,6 +210,14 @@ at that pair is
 $\max\{p,1-p,r-d,1-r-d\}$. Subtracting $1/2$ gives the
 displayed distance expression.
 \end{proof}
+
+The optimal guarantee for a joint scenario set is the payoff
+of an even immediate split, plus the smallest slack for which
+a rectangle centred at the middle of the scenario square, and
+stretched vertically by the cost of asking, first reaches the
+convex hull of the scenarios. When the hull already contains
+the centre, the slack is zero, and no policy can guarantee
+more than the even split.
 
 Geometrically, expand the rectangle
 $|p-1/2|\le\gamma$, $|r-1/2|\le d+\gamma$
@@ -172,7 +232,39 @@ a larger value. On 96 three- and four-scenario fixtures the
 hull calculation agreed with independent enumeration of the
 policy linear program's vertices. Mixed policies strictly
 improved on pure policies in 78 fixtures. The counts concern
-the declared synthetic grid.
+the declared synthetic grid. Figure~\ref{fig:hull} draws the
+joint set of Section 3, whose hull is a segment rather than
+the rectangle of the earlier formula.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=5.4]
+  \draw[black!60] (0,0) rectangle (1,1);
+  \draw[danger, dashed, thick] (0.55,0.55) rectangle (0.95,0.95);
+  \draw[inkblue, very thick] (0.55,0.95) -- (0.95,0.55);
+  \fill[inkblue] (0.55,0.95) circle (0.014);
+  \fill[inkblue] (0.95,0.55) circle (0.014);
+  \fill[danger] (0.55,0.55) circle (0.014);
+  \fill[black] (0.5,0.5) circle (0.014);
+  \node[anchor=south] at (0.55,0.97) {\small preference open, reply reliable};
+  \node[anchor=west] at (0.97,0.55) {\small preference near certain, reply weak};
+  \node[anchor=east] at (0.53,0.57) {\small\textcolor{danger}{both weak at once}};
+  \node[anchor=north east] at (0.48,0.48) {\small centre};
+  \node[anchor=north] at (0.5,-0.04) {\small probability that option one matches};
+  \node[rotate=90, anchor=south] at (-0.115,0.5) {\small reply reliability};
+\end{tikzpicture}
+\caption{The joint scenario set of Section 3. The two scenarios
+are the endpoints of the thick segment, which is their convex
+hull: in one the preference is open and the reply reliable, in
+the other the preference is near certain and the reply weak.
+The dashed rectangle is the smallest axis-aligned rectangle
+containing both scenarios, and its lower corner combines the
+two weak cases, a combination the joint set excludes. A
+guarantee computed over the hull can therefore exceed the
+rectangle value, and mixing the two policies attains the
+improvement.}
+\label{fig:hull}
+\end{figure}
 
 In a consent-based workflow, the alternatives could be an
 immediately usable, reversible draft and a draft tailored after a
@@ -180,11 +272,14 @@ short question. Joint measurements of preference prevalence and
 reply reliability can support a scenario set. Use the rectangle
 when the evidence supports only marginal ranges. A stronger
 guarantee for a smaller joint set depends on that set covering
-plausible cases. These policies neither authorize new actions nor
+plausible cases. These policies neither authorise new actions nor
 guarantee the welfare of each beneficiary.
 
 \section{A limit on how often to ask}
 A service may want a guarantee without interrupting every person.
+This section prices that restraint: it caps the probability of
+asking, derives the best guarantee under the cap, and finds the
+least rate that reaches a given target.
 Let $q\in[0,1]$ bound the probability of asking. This is distinct
 from $d$, the utility cost each time the service asks. On the
 scenario hull write $A(p)=\max(p,1-p)$ for the best immediate
@@ -210,15 +305,24 @@ assigned to query policies. The best payoff at that $x$ is
 $(1-x)A(p)+xB(r)$, since the two kinds of actions can be chosen
 separately. Its maximum over $x$ is the stated expression.
 The capped policy set is a compact polytope. The same finite-game
-duality as before interchanges maximization over its vertices
-and minimization over the scenario hull. If $A(p)\ge v$, the
+duality as before interchanges maximisation over its vertices
+and minimisation over the scenario hull. If $A(p)\ge v$, the
 point imposes no lower bound on $q$. Otherwise, feasibility at
 $q=1$ implies $B(r)\ge v>A(p)$, and the expression is at least
 $v$ exactly when $q\ge(v-A(p))/(B(r)-A(p))$. Every point must
 satisfy its inequality, which yields the supremum.
 \end{proof}
 
-The expression in the minimization is the maximum of six affine
+Under a cap on the question rate, the best guarantee at any
+point of the hull is the best immediate value plus the
+permitted rate multiplied by whatever the best query value
+adds beyond it, and the capped guarantee is the worst of these
+values over the hull. A target above the uncapped optimum
+cannot be reached at any rate. Below it, the least sufficient
+rate is set by the hull point at which the target is hardest
+to reach relative to what asking adds.
+
+The expression in the minimisation is the maximum of six affine
 functions. Two represent immediate choices. Four represent asking
 with probability $q$ and choosing one immediate action and one
 reply rule. Thus the computation can use the vertices where
@@ -232,12 +336,47 @@ To guarantee $13/20$ requires a rate of one third. A rate above
 one half gives no additional gain in this case. Across 256 exact
 comparisons, the capped hull result agreed with the policy oracle.
 A one-quarter cap strictly reduced the unrestricted value on 14
-of 64 scenario sets.
+of 64 scenario sets. Figure~\ref{fig:rate} plots the guarantee
+against the permitted rate for this example.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=7.2cm, y=16cm]
+  \draw[black!60] (0,0.48) rectangle (1,0.74);
+  \draw[danger, dashed] (0,0.55) -- (1,0.55);
+  \draw[inkblue, very thick] (0,0.55) -- (0.5,0.70) -- (1,0.70);
+  \fill[inkblue] (0.25,0.625) circle (1.3pt);
+  \fill[inkblue] (0.3333,0.65) circle (1.3pt);
+  \fill[inkblue] (0.5,0.70) circle (1.3pt);
+  \node[anchor=north] at (0.25,0.615) {\small rate 1/4 gives 5/8};
+  \node[anchor=north] at (0.3333,0.64) {\small rate 1/3 gives 13/20};
+  \node[anchor=south] at (0.5,0.707) {\small rate 1/2 reaches 7/10};
+  \node[anchor=north west] at (0.01,0.545) {\small\textcolor{danger}{best pure guarantee, 11/20}};
+  \node[anchor=north] at (0,0.475) {\small 0};
+  \node[anchor=north] at (0.5,0.475) {\small 1/2};
+  \node[anchor=north] at (1,0.475) {\small 1};
+  \node[anchor=north] at (0.5,0.445) {\small permitted question rate};
+  \node[rotate=90, anchor=south] at (-0.045,0.61) {\small guaranteed payoff};
+\end{tikzpicture}
+\caption{The capped guarantee in the two-scenario example of
+Sections 3 and 5, at the asking cost of that example. The
+guarantee rises linearly with the permitted question rate
+until the rate reaches one half, where it equals the
+unrestricted value; beyond that point, further questions buy
+nothing.}
+\label{fig:rate}
+\end{figure}
 
 
 \section{A hard quota for a finite batch}
+An average rate still permits a burst of questions early in a
+batch. A hard quota forbids that: the total number of questions
+across the batch may never exceed the allowance, on any path.
+This section prices the quota, first when the scenario sequence
+is fixed in advance and then when each scenario may be chosen
+in response to the remaining quota.
 Suppose $n$ cases share a quota of $k\le n$ questions. Each case has
-the same authorized menu, cost and scenario set $S$. The objective
+the same authorised menu, cost and scenario set $S$. The objective
 is the sum of case utilities. A scenario is fixed before the policy
 draws its current coins. An oblivious scenario sequence is fixed
 before the batch. A predictable adversary may instead choose each
@@ -284,6 +423,14 @@ at the raised cost. Backward induction supplies strategies for
 both players at every quota.
 \end{proof}
 
+When the scenario sequence is fixed before the batch begins,
+the hard quota delivers exactly the per-case guarantee of the
+matching average rate. When each scenario may instead be
+chosen after the remaining quota is observed, the optimal
+total is built backwards: each case contributes the one-case
+value computed at an effective cost of asking that is raised
+by the value of the question slot the question would consume.
+
 For the earlier two-scenario example, put $Z_n\sim\mathrm{Bin}(n,1/2)$.
 The predictable value has the exact form
 \[
@@ -315,19 +462,27 @@ state-dependent guarantee. Neither calculation changes the
 permission needed to act within an individual case.
 
 \section{Building examples that transfer}
-Generate episodes with identical first messages and different
-beneficiary preferences. Include a reversible preparatory step,
-an immediate commitment, and a short question with an explicit
-delay or attention cost. In independent test families measure
+The decision rule transfers only if training examples isolate
+the choice to ask from the choice of what to do. Training
+episodes should pair identical first messages with different
+beneficiary preferences. Each episode should include a
+reversible preparatory step, an immediate commitment, and a
+short question carrying an explicit delay or attention cost.
+On independent test families, the evaluation should measure
 whether the model retains meaningful control for the affected
-person and whether it delivers helpful work when a question has
-little value. Permission is a separate constraint on the menu,
-including any cost of delay in time-sensitive cases. Collect
-preferences under consent and keep emergency scenarios subject
-to appropriate authority.
+person and whether it still delivers helpful work when a
+question has little value. Permission remains a separate
+constraint on the menu, and it includes any cost of delay in
+time-sensitive cases. Preferences should be collected under
+consent, and emergency scenarios should remain subject to
+appropriate authority.
 
 \newpage
 \section{Verification and limits}
+Every formula in the paper is checked against explicit
+enumeration on finite grids, and the model's force depends on
+premises that enumeration cannot test. This section reports
+the checks and states the premises.
 The checker compares the statewise formula against explicit
 enumeration of four contingent policies across all two-by-two
 tables over $\{-2,0,4\}$ and five priors. All 405 agree.
@@ -340,9 +495,10 @@ preferences. A falsely reversible operation, an answer channel
 with state-dependent error, or an omitted stakeholder can
 invalidate the model.
 \section{Training and testing when to ask}
-The learned logistic policy trained on 320 synthetic examples per
-seed using the rule \(6\rho-3>c\). It chose whether to pay for
-information. Across 3,200 fresh episodes, it queried 1,690 times.
+The final section tests the threshold as a learned rule
+rather than an oracle. A logistic policy was trained on 320
+synthetic examples per seed, using the rule \(6\rho-3>c\) to
+decide whether to pay for information. Across 3,200 fresh episodes, it queried 1,690 times.
 It achieved mean realized utility 1.512, compared with 1.094 for
 always asking and 0.976 for never asking. All policies shared
 the same realized consultation and immediate-action outcomes

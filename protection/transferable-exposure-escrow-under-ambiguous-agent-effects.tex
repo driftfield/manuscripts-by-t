@@ -1,15 +1,21 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Transferable Exposure Escrow Under Ambiguous Agent Effects}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \title{Transferable Exposure Escrow Under Ambiguous Agent Effects}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Transferable Exposure Escrow Under Ambiguous Agent Effects'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Transferable Exposure Escrow Under Ambiguous Agent Effects'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 When a disconnected agent receives no receipt, its effect or rights
 transfer may already have succeeded. A single conservation invariant
@@ -18,7 +24,7 @@ After rollback, the largest compatible old exposure determines how
 much quota can be issued again. A matching certificate sharpens the
 reserve when unresolved effects compete for two exclusive rights.
 We check the invariant by finite state exploration and exercise
-lost acknowledgments in two local SQLite stores. In the database
+lost acknowledgements in two local SQLite stores. In the database
 control, a timeout refund exceeds the exposure cap while the quota
 ledger still balances. Applying the rule requires durable custody
 and enforcement at the actual effect sink.
@@ -26,7 +32,7 @@ and enforcement at the actual effect sink.
 
 \section*{Summary and scope}
 \paragraph{Question.} How can an agent enforce a physical exposure
-cap while effects, transfers and recovery acknowledgments are delayed?
+cap while effects, transfers and recovery acknowledgements are delayed?
 \paragraph{Finding.} Keep each unresolved effect or transfer backed
 until its durable outcome is known. After closing the old generation,
 reserve the largest old exposure consistent with the evidence and
@@ -35,10 +41,25 @@ reissue only the difference from the cap.
 and checked in separate finite interleaving models. A deployed
 system still needs enforcement at the actual sinks and a recovery
 register outside the state that can roll back.
+\paragraph{How the paper proceeds.} Section 1 fixes the
+setting: a fixed cap on physical exposure, spent through
+effects and transfers of rights whose acknowledgements can
+be lost. Section 2 states the single accounting rule that
+both protocols maintain. Section 3 shows that elapsed time
+alone can never establish that rights are unused. Section 4
+derives how much quota can be reissued after a snapshot
+rollback, once the old generation has been closed. Section 5
+sharpens the reissue reserve when unresolved requests
+compete for exclusive keys, replacing a sum of ceilings with
+a matching bound and a price certificate. Section 6 checks
+the accounting rule by exhaustive finite interleaving, and
+Section 7 exercises it across two separate durable stores.
+Section 8 states where the protocol applies and where the
+evidence stops.
 
 \section{An exposure cap that survives a network failure}
 A service may allow a local agent to send a bounded number of
-human-facing notifications while disconnected. If an acknowledgment
+human-facing notifications while disconnected. If an acknowledgement
 does not return, the local service cannot infer that nothing happened.
 The same uncertainty applies if the service moved some of its
 allowance to another device. Treating either timeout as unused
@@ -46,7 +67,7 @@ capacity makes a shared limit unreliable.
 
 Escrow allocation permits local decisions under numeric constraints
 \cite{oneil}. Bounded-counter replication applies the same principle
-to rights transfer between replicas \cite{balegas}. Here the spend
+to rights transfer between replicas \cite{balegas}. Here what is
 being limited is a physical effect at a separate sink. We distinguish
 the capacity that a ledger represents from the exposure that a person
 or external system has actually received.
@@ -62,6 +83,14 @@ Each shard and sink has durable state that cannot silently revert
 or be cloned into a second spendable copy.
 
 \section{Two protocols with one accounting rule}
+Two protocols share the stage in this section, one for effects
+and one for transfers of rights, and a single identity governs
+both. Four totals describe the system at any moment: the rights
+still free, the rights held in reserve against pending effects,
+the charges already settled, and the amounts in transit between
+shards. The theorem states that these four always exhaust the
+cap, and that what people or external systems have actually
+received is bounded by the reserved and settled parts together.
 \begin{theorem}
 Let $F$ be the total free rights, $R$ the total pending effect
 reservations, $C$ the total settled charges, and $T$ the total
@@ -80,7 +109,7 @@ after the transitions are specified.
 
 An effect admission atomically moves $r$ from the owning shard's
 free rights into a pending reservation. A sink must enforce that
-reservation and atomically either commit the authorized effect
+reservation and atomically either commit the authorised effect
 once or fence the request against future execution. A successful
 commit binds the actual charge and result to the request. A fence
 attests that no effect committed and none can commit later under
@@ -98,7 +127,7 @@ most once. Acceptance and rejection are mutually exclusive.
 A duplicate message can return the established status. It cannot
 change rights. A ledger's local view may lag the recipient's
 decision. For the invariant, a transfer remains in transit exactly
-until acceptance or reclaim. An accepted transfer whose acknowledgment
+until acceptance or reclaim. An accepted transfer whose acknowledgement
 is missing does not make the debited rights available to the sender.
 
 \begin{proof}
@@ -120,6 +149,44 @@ one logical effect. Adding the per-effect inequalities gives
 the physical bound.
 \end{proof}
 
+The identity is a partition, not an approximation: every unit
+of the cap sits in exactly one of the four categories at all
+times, because each transition moves units between categories
+without creating or destroying them. Physical exposure is
+bounded more tightly than the cap itself, since an effect that
+has happened is either still backed by its reservation or
+already recorded as settled, and those two categories together
+never exceed the cap (Figure~\ref{fig:accounting}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \draw[fill=safeblue!30, draw=inkblue] (0,0) rectangle (4.2,1.1);
+  \draw[fill=paperorange!40, draw=inkblue] (4.2,0) rectangle (7.2,1.1);
+  \draw[fill=papergreen!35, draw=inkblue] (7.2,0) rectangle (9.6,1.1);
+  \draw[fill=inkblue!18, draw=inkblue] (9.6,0) rectangle (12,1.1);
+  \node at (2.1,0.55) {free};
+  \node at (5.7,0.55) {reserved};
+  \node at (8.4,0.55) {settled};
+  \node at (10.8,0.55) {\small in transit};
+  \draw[thick] (0,1.5) -- (12,1.5);
+  \draw[thick] (0,1.36) -- (0,1.5);
+  \draw[thick] (12,1.36) -- (12,1.5);
+  \node at (6,1.82) {the cap, fully accounted for};
+  \draw[thick] (4.2,-0.5) -- (9.6,-0.5);
+  \draw[thick] (4.2,-0.5) -- (4.2,-0.36);
+  \draw[thick] (9.6,-0.5) -- (9.6,-0.36);
+  \node at (6.9,-0.88) {actual exposure never exceeds this part};
+\end{tikzpicture}
+\caption{The accounting rule of the theorem. The cap is divided
+at every moment among free rights, reservations backing pending
+effects, settled charges, and amounts in transit, and the four
+parts always sum to the cap. Actual physical exposure sits
+inside the reserved and settled parts together, so it cannot
+exceed the cap.}
+\label{fig:accounting}
+\end{figure}
+
 The atomicity requirement is at the effect boundary. Recording a
 key before a separate, fallible external effect can block a valid
 retry. Recording it afterward can permit a duplicate. Transaction
@@ -128,6 +195,10 @@ external sink lacks an enforceable commit or fence, the shard
 cannot use this protocol to release an ambiguous reservation.
 
 \section{Why elapsed time cannot establish an unused right}
+A timeout is the natural trigger for giving rights back, and
+this section shows why the protocol refuses it: under an
+asynchronous channel, silence carries no information about
+the recipient's state.
 \begin{proposition}
 Under an asynchronous channel with no deadline enforced at the
 recipient, a sender cannot infer unused transfer rights from its
@@ -138,15 +209,23 @@ reservation at a separate sink.
 Compare two executions in which the sender transmits the same
 ticket and receives no response before timeout. In one execution
 nothing has arrived at the recipient. In the other, the recipient
-has accepted the ticket and its acknowledgment is delayed.
+has accepted the ticket and its acknowledgement is delayed.
 The sender has the same observations. Reclaiming in the second
 execution permits both ledgers to spend the same rights. Even
 the first execution is unsafe if the ticket can arrive later
 and be accepted. For an effect, compare the corresponding worlds
 of an undelivered request and a committed request with a lost
-acknowledgment. Returning the pending amount is unsafe when the
+acknowledgement. Returning the pending amount is unsafe when the
 previous request has committed or can still commit.
 \end{proof}
+
+The sender's observations are identical in the world where
+nothing arrived and in the world where the ticket was accepted
+and only the acknowledgement is late, so no rule based on
+elapsed time can separate the two. Reclaiming is unsafe in
+both, and the same indistinguishability strands an effect
+reservation whose request may already have committed at the
+sink.
 
 A lease can rule out future execution when expiry is enforced
 at the sink. Expiry alone cannot establish whether an earlier
@@ -160,14 +239,14 @@ A restored snapshot may show free rights that were spent after
 it was taken. State-continuity systems such as Memoir address
 the related problem of detecting rollback of protected state
 \cite{memoir}. Here the snapshot can help identify requests,
-but cannot authorize new spending. First close the old generation
+but cannot authorise new spending. First close the old generation
 at all effect sinks and rights recipients. Closure must fence old
 tokens and transfers in the same durable order as acceptance,
 so old physical exposure $X_{\rm old}$ is fixed before reissue.
 
 Let $\mathcal X$ be the nonempty set of old exposures consistent
 with authenticated terminal observations and a complete
-authorization inventory. Let $U=\sup\mathcal X$, with
+authorisation inventory. Let $U=\sup\mathcal X$, with
 $0\le U\le B$. When request reservations are disjoint, an
 exact receipt contributes its charge, an authenticated final
 absence contributes zero, and an unresolved request contributes
@@ -197,13 +276,22 @@ durable total preserves the inequality, and replay of the same
 or a weaker observation issues no additional rights.
 \end{proof}
 
+Once the old generation is closed, the safe reissue is exactly
+the gap between the cap and the largest old exposure that the
+surviving evidence still allows. That gap can only widen as
+terminal evidence accumulates, and the protocol issues only
+the widening, never the whole gap twice. The record of what
+has been issued must be as resistant to rollback as the
+issuance itself, because a register that forgets an earlier
+grant invites the same unit to be minted again.
+
 If the grant is issued only in quanta of size $\eta>0$, the
 largest issuable total is $\eta\lfloor(B-U)/\eta\rfloor$.
 The register uses that rounded total before calculating the
 increment. Terminal evidence must describe the same closed
 generation, cap and inventory. Combine valid observations by
 intersection. An empty compatible set signals an evidence
-failure and cannot authorize further issuance.
+failure and cannot authorise further issuance.
 
 For a cap of three and reservations of two and one, suppose
 the only verified terminal record says the one-unit request
@@ -214,7 +302,7 @@ request. If restoring the reissue register makes it forget the
 first unit, minting that unit again can violate the cap even
 though the old generation stays fenced.
 
-This reissued unit funds an authorized fresh effect. It does
+This reissued unit funds an authorised fresh effect. It does
 not establish that the two-unit request was absent and cannot
 justify retrying that request under a new identifier. Reissue
 preserves the aggregate budget. A uniqueness requirement still
@@ -258,7 +346,7 @@ $\alpha_u+\beta_v\ge r_{uv}$ for every unresolved edge.
 Every matching uses each vertex at most once, so its total
 weight is at most the sum of all prices. Equality with the
 supplied matching proves optimality. Such a certificate exists
-by linear-programming duality. The primal maximizes weighted
+by linear-programming duality. The primal maximises weighted
 edge usage under unit capacity at each vertex. Negate the rows
 of its incidence matrix on one side to obtain one positive and
 one negative entry per column. Every square submatrix has
@@ -276,7 +364,34 @@ and grant prices $(4,3)$ and effect prices $(1,0)$ certify
 the maximum of eight. The old exposure can reach nine and
 three units can be reissued. Summing all three unresolved
 ceilings would leave no quota to reissue after clipping to
-the old cap.
+the old cap. The example is drawn in Figure~\ref{fig:matching}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  key/.style={draw=inkblue, rounded corners=2pt, inner sep=5pt, align=center, fill=inkblue!6}]
+  \node[key] (g1) at (0,2.9) {first grant key\\ \small price 4};
+  \node[key] (g2) at (0,0) {second grant key\\ \small price 3};
+  \node[key] (e2) at (6.4,2.9) {second effect key\\ \small price 0};
+  \node[key] (e1) at (6.4,0) {first effect key\\ \small price 1};
+  \draw[very thick, papergreen] (g1) -- (e2) node[midway, above] {4};
+  \draw[very thick, papergreen] (g2) -- (e1) node[midway, below] {4};
+  \draw[black!45] (g1) -- (e1) node[midway, above, sloped] {5};
+\end{tikzpicture}
+\caption{The competing requests of Section 5, with the paper's
+example values. Each request joins a grant key to an effect
+key and carries its charge ceiling; a set of requests that
+commit together uses each key at most once. The two thick
+edges, of four units each, form the largest such set, totalling
+eight. The key prices, four and three on the grant side and
+one and zero on the effect side, certify that nothing larger
+is possible, because every ceiling is covered by the sum of
+its two endpoint prices and the prices themselves total
+eight. With one unit of exposure already confirmed, the old
+exposure is at most nine, so three units of the cap of
+twelve can be reissued.}
+\label{fig:matching}
+\end{figure}
 
 The graph gives a safe upper bound even when additional
 constraints make some matchings unattainable. For example,
@@ -285,10 +400,12 @@ an old cap of five can have old exposure at most four.
 Clipping the unconstrained matching weight to five is safe
 and conservative. The matching verifier agrees with independent
 vertex-price search on 384 synthetic instances. It does not
-establish that a real authorization inventory is complete.
+establish that a real authorisation inventory is complete.
 
 \section{A complete finite interleaving check}
-The verifier models two shards with total cap three, initial
+This section subjects the accounting rule to the orderings
+that a proof abstracts away, by exploring a small model
+exhaustively, mutants included. The verifier models two shards with total cap three, initial
 free rights two and one, four scoped effect requests, and a
 one-unit ticket in each direction. It explores all reachable
 states and records ledger liability separately from physically
@@ -357,7 +474,7 @@ The protocol can govern budgets for outbound notifications,
 sandboxed changes, or other effects with a meaningful upper
 charge. Choose the charge unit before admitting requests and
 log both potential liability and committed outcomes. A prospective
-exercise should delay acknowledgments, interrupt settlement,
+exercise should delay acknowledgements, interrupt settlement,
 replay transfers, and crash the sink at the effect boundary.
 Measure stranded capacity and safe throughput as well as cap
 violations. A ledger rollback, false upper charge, or effect that

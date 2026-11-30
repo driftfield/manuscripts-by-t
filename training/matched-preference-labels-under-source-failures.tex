@@ -1,14 +1,20 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Matched Preference Labels Under Source Failures}}
 \newtheorem{proposition}{Proposition}
 \title{Matched Preference Labels Under Source Failures}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Matched Preference Labels Under Source Failures'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Matched Preference Labels Under Source Failures'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 Matched preference labels should agree or reverse under specified
@@ -34,9 +40,24 @@ and checked with exact oracles. A fitted lexical study on a public
 corpus evaluates matching as a diagnostic, without attesting the
 correctness of an annotation, a person's preferences, or an agent's
 future actions.
+\paragraph{How the paper proceeds.} Section 1 sets out the
+signed-graph criterion that decides whether a set of matching
+rules can hold at once. Section 2 turns to the editorial response
+when the criterion fails. Section 3 asks which orientations
+survive once anchor reports may be wrong, subject to a bound on
+the number of faulty sources. Section 4 checks both reductions
+exhaustively against brute-force oracles. Section 5 carries the
+anchored construction into a training experiment with known
+ground truth. Section 6 evaluates matched scoring on public
+deontology judgements. Section 7 derives the error that any
+scenario-blind score must incur when the same response needs
+different treatment in different scenarios.
 
 \section{What a swap should preserve}
-Counterfactual fairness treats certain demographic changes as
+This section fixes the basic object of the paper: a set of matched
+cases whose labels are required to agree or reverse under declared
+transformations, together with the criterion that decides whether
+such requirements can all hold at once. Counterfactual fairness treats certain demographic changes as
 interventions whose effect on a decision depends on a causal
 model \cite{kusner}. During data construction the narrower task is
 to enforce a declared symmetry only when relevant roles, permissions
@@ -48,12 +69,13 @@ change it. A pair needs a reason for its sign.
 Label a finite set of matched cases by $y_i\in\{-1,1\}$,
 meaning one of two clearly ordered responses wins. Each edge
 requests $y_i y_j=s_{ij}$, where sign $+1$ preserves the preference
-and sign $-1$ reverses it. The graph-balance characterization is the classical criterion of
+and sign $-1$ reverses it. The graph-balance characterisation is the classical criterion of
 Harary, as presented by Zaslavsky \cite{zaslavsky}. For example,
 if two successive swaps preserve a label, the direct comparison
 between their endpoints cannot reverse it. The three edges form a
 negative cycle. An editor can inspect those three transformation
-rules before deciding whether to collect more labels.
+rules before deciding whether to collect more labels
+(Figure~\ref{fig:cycle}).
 
 \begin{proposition}
 The constraints are satisfiable exactly when every cycle has
@@ -68,20 +90,50 @@ along the tree path by positivity of that cycle, so its constraint
 is satisfied.
 \end{proof}
 
+The signed constraints admit a labelling exactly when no cycle
+multiplies out to a reversal. A single negative cycle makes the
+whole system unsatisfiable, and when every cycle is positive a
+labelling can be recovered by fixing one label in each component
+and propagating it along a spanning tree.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \node[draw=inkblue, fill=safeblue!12, circle, inner sep=5pt] (a) at (0,2.2) {one};
+  \node[draw=inkblue, fill=safeblue!12, circle, inner sep=5pt] (b) at (3.4,2.2) {two};
+  \node[draw=inkblue, fill=safeblue!12, circle, inner sep=5pt] (c) at (1.7,0) {three};
+  \draw[thick, papergreen] (a) -- (b) node[midway, above] {\small preserves};
+  \draw[thick, papergreen] (b) -- (c) node[midway, right] {\small preserves};
+  \draw[thick, danger] (c) -- (a) node[midway, left] {\small reverses};
+\end{tikzpicture}
+\caption{The smallest inconsistent set of rules. Two successive
+swaps preserve the label, so the direct comparison between their
+endpoints must preserve it as well; a rule that reverses it closes
+a negative cycle, and no labelling satisfies all three edges.}
+\label{fig:cycle}
+\end{figure}
+
 \section{What the developer should do with a conflict}
-When a cycle fails, preserve the source cases and the transformation
-that generated each edge. Review the first inconsistent cycle before
-tuning the model. A missing role distinction can justify deleting
+A failed cycle is evidence about the transformation rules rather
+than about the model, and this section sets out what an editor
+should preserve and examine before any further labels are
+collected. When a cycle fails, the source cases and the transformation
+that generated each edge should be preserved. The first inconsistent cycle should be reviewed before
+the model is tuned. A missing role distinction can justify deleting
 or reversing an edge with a logged reason. Ambiguous consent may
 need a third response type, which lies outside the binary model.
-Anchor valid components with independently adjudicated examples.
+Valid components are anchored with independently adjudicated examples.
 Without an anchor, flipping every label in a component preserves
 all edges, so structural consistency cannot identify which action
 is actually appropriate.
 
 \section{A shared fault budget for anchor sources}
-After the balance check, fix one satisfying labeling $g_i$ on
-each component. Every other satisfying labeling has the form
+Consistency alone does not fix a labelling, because every
+component can still be flipped as a whole. This section asks
+which orientations remain possible once anchor reports are
+allowed to be wrong, subject to a bound on the number of faulty
+sources. After the balance check, fix one satisfying labelling $g_i$ on
+each component. Every other satisfying labelling has the form
 $y_i=x_{C(i)}g_i$, where $x_c\in\{-1,1\}$ is the orientation of
 component $c$. An anchor from root $r$ asserting $y_i=b$
 endorses $x_{C(i)}=bg_i$. All reports traced to the same original
@@ -117,11 +169,16 @@ of both. The resulting labeling satisfies all the signed pairs
 and all surviving anchors.
 \end{proof}
 
-Test both pins for each component. If only one is feasible, the
-budget forces it. If both are feasible, retain the ambiguity.
+A partial orientation can be completed within the fault budget
+exactly when the roots that contradict it, together with a
+smallest vertex cover of the conflicts that remain once those
+roots are removed, number no more than the budget allows.
+
+Both pins are tested for each component. If only one is feasible, the
+budget forces it. If both are feasible, the ambiguity is retained.
 If neither is feasible, the budget and reports are jointly
-inconsistent. For the bounded cover search, choose a remaining
-edge and branch on removing either endpoint. A residual budget
+inconsistent. For the bounded cover search, the procedure chooses a remaining
+edge and branches on removing either endpoint. A residual budget
 of $k$ therefore requires at most $2^{k+1}-1$ search nodes,
 with polynomial work at each node. For unbounded $f$ the
 feasibility problem is NP-complete by the classical vertex cover
@@ -137,13 +194,38 @@ when each component is examined alone. Jointly, the only
 one-root cover is $\{\mathrm{A}\}$, and both orientations are
 negative. If A's reports are copied through more reviewers,
 the conclusion is unchanged when provenance is preserved.
+The configuration is drawn in Figure~\ref{fig:cover}.
 An editor can use this test to direct adjudication toward
 components that remain ambiguous. If the signed comparisons,
 source identities, or fault budget are wrong, the result
 does not certify the resulting labels.
 
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \node[draw, fill=paperorange!15, inner sep=5pt] (ra) at (0,1.6) {root A};
+  \node[draw, fill=paperorange!15, inner sep=5pt] (rb) at (0,0) {root B};
+  \node[draw, fill=paperorange!15, inner sep=5pt] (rc) at (0,-1.6) {root C};
+  \node[draw=inkblue, fill=safeblue!12, inner sep=5pt] (c1) at (5.4,0.9) {component one};
+  \node[draw=inkblue, fill=safeblue!12, inner sep=5pt] (c2) at (5.4,-0.9) {component two};
+  \draw[thick, papergreen] (ra) -- (c1) node[midway, above] {\small positive};
+  \draw[thick, papergreen] (ra) -- (c2) node[pos=0.84, below] {\small positive};
+  \draw[thick, danger] (rb) -- (c1) node[pos=0.16, above] {\small negative};
+  \draw[thick, danger] (rc) -- (c2) node[midway, above] {\small negative};
+\end{tikzpicture}
+\caption{The joint test of this section. Root A endorses the
+positive sign on both components, while roots B and C each
+endorse the negative sign on one. Examined separately, each
+component admits either sign under a budget of one faulty root;
+jointly, the only single root whose removal covers every
+conflict is root A, so both orientations are forced negative.}
+\label{fig:cover}
+\end{figure}
+
 \section{Exhaustive check and model experiment}
-Each pair of four vertices can be absent, positive, or negative.
+Both reductions are finite claims, and this section checks them
+exhaustively against brute-force oracles before turning to what
+the checks do not settle. Each pair of four vertices can be absent, positive, or negative.
 The audit compares traversal with all sixteen complete assignments
 for $3^6=729$ signed graphs. Both methods classify 393 as
 consistent. The three-edge witness with two positive and one
@@ -157,11 +239,13 @@ all 1,024 five-root conflict graphs, with six budgets per graph.
 These counts describe the finite test design. A later study should
 inject matched-example contradictions and compare training after
 source-level review with training after discarding examples
-without explanation. Evaluate justified asymmetries separately from
+without explanation. Justified asymmetries are evaluated separately from
 identity invariance. Consistency of declared pairs still depends on
 their causal and normative validity.
 \section{Learning from independently anchored pairs}
-We generated paired supervision with an unchanged task signal and
+The anchored test has a direct training analogue, which this
+section examines in a simulator where independent truth is
+available for each pair. We generated paired supervision with an unchanged task signal and
 a swapped identity cue. In a designated quadrant we corrupted
 90\% of positive labels. The repaired training arm used the
 simulator's independent truth for each pair as its anchor and
@@ -174,8 +258,10 @@ This experiment models valid anchor information. Agreement
 alone would also allow both members of a pair to be wrong.
 
 \section{Matched scoring on public deontology judgments}
-The ETHICS deontology files pair scenarios with responses
-and include binary judgments \cite{hendrycks}. They provide
+The simulator gives way here to public data, and the question
+narrows to a diagnostic one: whether a simple lexical scorer can
+order alternative responses to the same scenario. The ETHICS deontology files pair scenarios with responses
+and include binary judgements \cite{hendrycks}. They provide
 multiple responses to the same scenario. This experiment
 asks how well a lexical scorer orders those responses.
 It does not infer signed invariances or adjudicate the
@@ -188,14 +274,14 @@ words, response words and a small relation block have
 separate likelihood ratios. Each vocabulary keeps features
 seen at least three times. The relation block includes
 shared tokens, a capped overlap count and joint negation
-flags. Compare scenario alone, response alone, their
+flags. The comparison covers the scenario alone, the response alone, their
 additive sum, and the additive sum with the relation block.
 The same training class prior is used for every row
 classification decision. There is no test tuning.
 
-We exclude test scenarios whose case-and-whitespace-normalized
+We exclude test scenarios whose case-and-whitespace-normalised
 text appears in training. This removes 1,300 ordinary rows and
-736 hard rows. The remaining splits share one normalized
+736 hard rows. The remaining splits share one normalised
 scenario with each other. This filter addresses exact scenario
 overlap and does not test for paraphrases. Within a scenario,
 compare every label-one response with every label-zero response,
@@ -232,9 +318,13 @@ whether a model distinguishes plausible responses to the
 same request, while auditing label validity separately.
 
 \section{When the scenario must change the answer}
-Matching controls the scenario within each comparison. A benchmark
+Matched comparisons control the scenario, but they cannot by
+themselves show that a scorer uses the scenario. This section
+derives the error that any scenario-blind score must incur when
+the same response needs different treatment in different
+scenarios. Matching controls the scenario within each comparison. A benchmark
 can still reward a response-only score if the same responses seldom
-need different treatment across scenarios. For normalized response
+need different treatment across scenarios. For normalised response
 $e$, let $n_{e,0}$ and $n_{e,1}$ count its observed labels. Every
 deterministic response-only classifier makes at least
 $\sum_e\min(n_{e,0},n_{e,1})$ row errors. Predicting the empirical
@@ -259,7 +349,7 @@ force error even when every term in the sum vanishes. Exact
 enumeration of weak orders verified the bound on 729 weighted
 three-response configurations, with equality in 675.
 
-In the ordinary split, no normalized response carries both labels.
+In the ordinary split, no normalised response carries both labels.
 In the hard split, six responses do, covering twelve rows and
 forcing at least six errors out of 2,800 for a response-only rule.
 Neither split contains an exact reversal of an observed response
@@ -269,7 +359,7 @@ tell whether each conflict reflects context, a missing detail, or
 annotation error. It also cannot identify what caused the earlier
 ranking gap.
 
-There are 67 ordinary and 66 hard rows whose normalized response
+There are 67 ordinary and 66 hard rows whose normalised response
 appears in training. As an overlap sensitivity check, we dropped
 every test scenario containing any such response, leaving 511
 ordinary and 642 hard scenarios. With the scorer fixed, response

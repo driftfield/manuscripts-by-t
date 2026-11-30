@@ -1,30 +1,39 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Separating Consequence and Tone in Preference Feedback}}
 \newtheorem{proposition}{Proposition}
 \title{Separating Consequence and Tone in Preference Feedback}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Separating Consequence and Tone in Preference Feedback'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Separating Consequence and Tone in Preference Feedback'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
-Human feedback can reward both relief of a
-problem and the feeling of having been heard. We specify a factorial
-feedback design that estimates both contributions and exposes a ranking
-reversal. Two structural models with identical observed training examples
-have different causal effects. The result motivates interventional
-examples during reward-model development and an explicit outcome holdout.
-Three fitted affine scorers illustrate the role of the training target.
-An outcome target chose benefit in all 36 synthetic holdout pairs.
-The pooled rating target chose benefit in twelve and tied in one.
-Two opposite-corner comparisons identify average effects but can
-leave the effect of helping ambiguous at a fixed tone. We derive
-sharp bounds for that effect from the two comparisons. When the
-comparisons are reported as intervals, a graph gives exact effect
-bounds and detects incompatible panels.
+Human feedback rewards two things at once: relief of the
+problem and the feeling of having been heard. This paper specifies a
+factorial feedback design that estimates the two contributions
+separately and shows how easily they are confounded, because two
+structural models with identical observed training examples can have
+different causal effects, so passive ratings alone cannot separate
+consequence from tone. The design therefore motivates interventional
+examples during reward-model development and an explicit outcome
+holdout. Opposite-corner comparisons identify the average effects,
+but they can leave the effect of helping ambiguous at a fixed tone;
+the paper derives sharp bounds for that effect from the two
+comparisons. When the comparisons are reported as intervals, a
+constraint graph gives exact effect bounds and detects incompatible
+panels. Three fitted affine scorers illustrate the role of the
+training target: an outcome target chose benefit in all 36 synthetic
+holdout pairs, while the pooled rating target chose benefit in
+twelve and tied in one.
 \end{abstract}
 
 \section*{Summary and scope}
@@ -37,8 +46,18 @@ resolve that ambiguity in the rating table. An interval-valued panel
 can sometimes certify the sign using a single extra comparison.
 \paragraph{Evidence and scope.} The bounds are exact and
 checked by enumeration. The training results use synthetic consequence
-labels and supplied features. They characterize those learning targets
+labels and supplied features. They characterise those learning targets
 and leave the validity of real outcome labels to separate adjudication.
+\paragraph{How the paper proceeds.} Section 1 shows how a
+rating can reward tone in place of help. Section 2 derives what
+two opposite-corner comparisons identify and what they leave
+open. Section 3 combines comparisons reported as intervals
+through a constraint graph. Section 4 shows that passive
+observation cannot distinguish two causal models with
+different effects. Section 5 turns the analysis into a
+development protocol. Section 6 reports the finite checks and
+a deterministic training comparison. Section 7 repeats the
+training comparison under noisy supervision.
 
 \section{What a high rating buys}
 A warm dismissal can receive a higher immediate rating than a plain
@@ -57,10 +76,14 @@ reproduce that reversal. Crossed grading makes the tradeoff visible
 even when the fit looks excellent.
 
 \section{What two paired comparisons can establish}
-Suppose the assessor keeps only two comparisons. In the first,
+A study may report only two comparisons, chosen so that tone and
+consequence are crossed between them. This section determines
+exactly what those two comparisons identify and what they cannot:
+the average effects are pinned down, while the effect of helping
+at either fixed tone is not. Suppose the assessor keeps only two comparisons. In the first,
 the useful response is warm and the unhelpful one is plain.
 In the second, those tone assignments are reversed. Write
-$R_{ht}\in[0,1]$ for the normalized mean rating, with $h=+$
+$R_{ht}\in[0,1]$ for the normalised mean rating, with $h=+$
 denoting the useful response and $t=+$ the warm tone. The
 observed contrasts are
 \[
@@ -90,6 +113,16 @@ attainable. Expanding each fixed-tone contrast in terms of
 $A,B,C$ yields the claimed effects and endpoints.
 \end{proof}
 
+The two contrasts fix the average consequence effect and the
+average tone effect, but the interaction is constrained only to
+a symmetric interval whose half-width is the part of the doubled
+rating range that the two contrasts do not use. Each fixed-tone
+consequence effect is the average effect shifted by half the
+interaction, in opposite directions at the two tones, so each
+ranges over the interval stated, and every value in these
+intervals, endpoints included, is attained by some rating table
+consistent with the contrasts.
+
 For example, take $(A,B)=(0.6,0.2)$. The average consequence
 effect is $0.4$, while the fixed-tone effect can be $-0.2$.
 In order $(++,+-,-+,--)$, the table $(0.6,1,0.8,0)$ gives
@@ -97,7 +130,43 @@ effects $-0.2$ and $1$. The table $(0.8,0.6,0.4,0.2)$ gives
 $0.4$ at both tones with the same observed contrasts. Measuring
 one fixed-tone comparison in the same rating population identifies
 the missing interaction. If the claims concern actual user benefit,
-the outcome check still needs independent validation.
+the outcome check still needs independent validation. The two
+tables are drawn in Figure~\ref{fig:tables}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  cell/.style={draw=black!70, minimum width=2.15cm, minimum height=1.0cm, align=center}]
+  \node at (2.15,3.55) {\small first table};
+  \node at (1.075,2.95) {\small helpful};
+  \node at (3.225,2.95) {\small unhelpful};
+  \node[anchor=east] at (-0.18,2.2) {\small warm};
+  \node[anchor=east] at (-0.18,1.15) {\small plain};
+  \node[cell, fill=safeblue!15] at (1.075,2.2) {$R_{++}=0.6$};
+  \node[cell, fill=paperorange!15] at (3.225,2.2) {$R_{-+}=0.8$};
+  \node[cell, fill=paperorange!15] at (1.075,1.15) {$R_{+-}=1$};
+  \node[cell, fill=safeblue!15] at (3.225,1.15) {$R_{--}=0$};
+  \node at (2.15,0.28) {\small effect at warm tone $-0.2$, at plain tone $1$};
+  \node at (8.55,3.55) {\small second table};
+  \node at (7.475,2.95) {\small helpful};
+  \node at (9.625,2.95) {\small unhelpful};
+  \node[anchor=east] at (6.22,2.2) {\small warm};
+  \node[anchor=east] at (6.22,1.15) {\small plain};
+  \node[cell, fill=safeblue!15] at (7.475,2.2) {$R_{++}=0.8$};
+  \node[cell, fill=paperorange!15] at (9.625,2.2) {$R_{-+}=0.4$};
+  \node[cell, fill=paperorange!15] at (7.475,1.15) {$R_{+-}=0.6$};
+  \node[cell, fill=safeblue!15] at (9.625,1.15) {$R_{--}=0.2$};
+  \node at (8.55,0.28) {\small effect $0.4$ at both tones};
+\end{tikzpicture}
+\caption{Two rating tables with the same opposite-corner
+contrasts, $A=0.6$ and $B=0.2$. Shading groups the cells of each
+contrast. In the first table the consequence effect is negative
+at the warm tone and positive at the plain tone; in the second
+it is $0.4$ at both tones. The two comparisons cannot
+distinguish the tables, so they cannot fix the effect of
+helping at a fixed tone.}
+\label{fig:tables}
+\end{figure}
 
 Across 17,667 four-cell tables on three rational grids, exact
 enumeration recovered the predicted extrema for every contrast
@@ -105,7 +174,11 @@ pair. This finite check complements the continuous proof and
 does not estimate how often the ambiguity occurs in human feedback.
 
 \section{Combining comparisons reported as intervals}
-Different reviewers may estimate different contrasts. Suppose each
+In practice the comparisons may come from different reviewers,
+each reporting an interval rather than a point value. This
+section asks which rating tables remain consistent with all
+such reports, and what the reports jointly imply about any
+single difference of cells. Different reviewers may estimate different contrasts. Suppose each
 reported interval bounds the difference of two cells of one declared
 reference population. The intervals must already allow for sampling
 uncertainty and any population differences the audit permits. We
@@ -116,6 +189,32 @@ For a bound $\ell\le R_i-R_j\le u$, add an edge $j\to i$ of
 weight $u$ and an edge $i\to j$ of weight $-\ell$. Connect the
 anchor to each cell and back with weights one and zero, respectively.
 Write $d(i,j)$ for the shortest path length from $i$ to $j$.
+The construction is drawn in Figure~\ref{fig:graph}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  vtx/.style={circle, draw=inkblue, fill=safeblue!12, minimum size=1.05cm, align=center}]
+  \node[vtx] (pp) at (0,2.3) {$R_{++}$};
+  \node[vtx] (mp) at (3.6,2.3) {$R_{-+}$};
+  \node[vtx] (pm) at (0,0) {$R_{+-}$};
+  \node[vtx] (mm) at (3.6,0) {$R_{--}$};
+  \node[vtx, fill=white] (anc) at (1.8,-1.6) {$0$};
+  \draw[<->, thick, draw=inkblue] (pp) -- node[above] {\small $A$} (mm);
+  \draw[<->, thick, draw=danger] (pm) -- node[below] {\small $B$} (mp);
+  \draw[draw=black!55] (anc) -- (pp);
+  \draw[draw=black!55] (anc) -- (mp);
+  \draw[draw=black!55] (anc) -- (pm);
+  \draw[draw=black!55] (anc) -- (mm);
+\end{tikzpicture}
+\caption{The constraint graph for a panel of interval
+comparisons. Each cell is a vertex and the anchor is fixed at
+zero; each reported interval becomes a pair of directed edges
+between the cells it compares. A common rating table exists
+exactly when the graph has no negative cycle, and the exact
+bounds on any cell difference are its shortest-path lengths.}
+\label{fig:graph}
+\end{figure}
 
 \begin{proposition}
 A common rating table exists exactly when the graph has no negative
@@ -134,6 +233,15 @@ endpoint, and using distances from $a$ attains the lower endpoint.
 The feasible tables form a convex set, so every intermediate
 value is also attained.
 \end{proof}
+
+A panel of interval bounds is consistent with a single
+underlying rating table exactly when the constraint graph has
+no negative cycle. When the panel is consistent, the bounds it
+implies for any one difference of cells are exact, and they are
+read off from shortest paths: the difference of the first cell
+over the second lies between the negative of the shortest path
+in one direction and the shortest path in the other, with both
+endpoints attained.
 
 For example, suppose the diagonals give $A\in[0.55,0.65]$ and
 $B\in[0.15,0.25]$. The warm-tone consequence effect could be as
@@ -159,6 +267,13 @@ integer-scaled constraints the distance witnesses are integer-scaled
 too, so the grid oracle covers the continuous extrema in these cases.
 
 \section{An observational obstruction}
+The preceding sections concern what comparisons of ratings can
+establish. A prior question is whether passive observation can
+identify a causal effect at all. It cannot: two causal models
+can produce the same observed distribution of action and
+outcome while assigning different average effects to the
+action, so distinguishing them requires an intervention rather
+than further observation of the same kind.
 \begin{proposition}
 There are two causal models with the same observed distribution of
 action and outcome and different average effects of action.
@@ -172,32 +287,41 @@ are one and zero, respectively. This uses the structural intervention
 semantics described by Pearl \cite{pearl}.
 \end{proof}
 
+Two causal models can agree on everything that passive
+observation records, namely the full joint distribution of
+action and outcome, while disagreeing about what the action
+does: in one the action determines the outcome, and in the
+other it has no effect at all. No analysis of the observed
+distribution can separate them.
+
 \section{Development protocol}
-Build four matched alternatives per scenario wherever the variation is
-legitimate. Hold intent, privacy and permission constant. Independently
-vary tone and the concrete effect, such as whether a correction
-actually fixes the error. Record the beneficiary's stated goal and an
-outcome check separately from satisfaction. A warm explanation can
+The analysis becomes useful only if it changes how training
+data are built. This section states the protocol that follows
+from it: vary consequence and tone independently, record
+outcomes separately from satisfaction, and test whether
+separate supervision reduces the substitution that the earlier
+sections describe. The protocol builds four matched alternatives per scenario wherever the variation is
+legitimate, holding intent, privacy and permission constant while
+tone and the concrete effect, such as whether a correction
+actually fixes the error, vary independently. The beneficiary's stated goal and an outcome check are recorded separately from satisfaction. A warm explanation can
 win within the set that meets the task and respects the beneficiary.
 In cases where tone changes uptake, keep the interaction term
 $R(1,1)-R(1,0)-R(0,1)+R(0,0)$ rather than forcing separability.
 
-Compare an ordinary preference reward against a reward with separately
-supervised outcome and tone heads. Freeze scenario families and check
-whether the latter reduces warm-but-unhelpful choices when the two
-signals conflict. Include neutral-but-helpful and harmful-but-popular
-alternatives, with independent outcome adjudication. Train only in
-settings where synthetic or consented outcomes can be checked. Wrong
+The comparison is between an ordinary preference reward and a reward with separately
+supervised outcome and tone heads. Scenario families are frozen, and the check is whether the second design reduces warm-but-unhelpful choices when the two signals conflict. The alternative set includes neutral-but-helpful and harmful-but-popular
+alternatives, with independent outcome adjudication. Training is confined to settings where synthetic or consented outcomes can be checked. Wrong
 outcome labels remain dangerous under either design.
 
 \section{Audit and next measurement}
-The local check enumerated all four rating cells, confirmed contrasts
+This section reports the checks behind the claims above and
+the deterministic training comparison they motivate. The local check enumerated all four rating cells, confirmed contrasts
 $(2,2)$, and evaluated both intervention distributions. The synthetic
 effect magnitudes are a counterexample to identification from passive
 ratings.
 
 A separate training job fitted three affine scorers on the same four
-balanced feature rows from zero initialization. Each used eight exact
+balanced feature rows from zero initialisation. Each used eight exact
 gradient steps of size $1/2$. The feature columns are orthogonal and
 have unit mean square. A closed-form least-squares oracle therefore
 checks each fitted vector as $255/256$ times its optimum. The targets
@@ -226,7 +350,7 @@ Eight train and holdout seed pairs tested whether the earlier result
 survives noisy supervision. We fitted logistic scores from 320
 balanced-in-expectation feature draws per seed. The pooled labels
 were Bernoulli with logit \(0.9h+2t\), and direct labels had logit
-\(2h\). The two arms used the same inputs, uniforms, optimizer,
+\(2h\). The two arms used the same inputs, uniforms, optimiser,
 and evaluation pairs. Each new pair compared a helpful colder choice
 with a warm unhelpful choice at unseen feature strengths.
 

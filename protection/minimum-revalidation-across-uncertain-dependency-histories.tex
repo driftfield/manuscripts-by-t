@@ -1,19 +1,25 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Minimum Revalidation Across Uncertain Dependency Histories}}
 \newtheorem{theorem}{Theorem}
 \title{Minimum Revalidation Across Uncertain Dependency Histories}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Minimum Revalidation Across Uncertain Dependency Histories'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Minimum Revalidation Across Uncertain Dependency Histories'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 Restoring an agent after a compromise requires checking which artifacts
 may have inherited suspect state. When incomplete logs admit several
 incompatible dependency histories, their edge union can invent paths and
-inflate revalidation cost without bound. We characterize when the union
+inflate revalidation cost without bound. We characterise when the union
 preserves the feasible recovery plans, establish the complexity of the
 scenario-wise problem, and give an exact witness-driven solver. An
 independent checker can verify optimality using path branches and
@@ -32,16 +38,26 @@ cost by an arbitrarily large factor. A witness search and a separate
 certificate checker handle the scenario-wise problem directly.
 \paragraph{Evidence and scope.} The equivalence and certificate
 claims are proved, with finite exact checks against independent
-reachability and optimization oracles. The checker verifies the
+reachability and optimisation oracles. The checker verifies the
 admitted histories. Whether those histories cover a real incident
-requires provenance evidence outside the optimization.
+requires provenance evidence outside the optimisation.
+\paragraph{How the paper proceeds.} Section 1 defines
+revalidation as a recovery action and states the scenario-wise
+problem. Section 2 determines when the edge union of the
+scenarios is an exact recovery model and exhibits the gap
+when it is not. Section 3 computes an exact plan, first for
+one scenario and then by branching on witness paths.
+Section 4 certifies optimality independently of the solver
+and shares repeated parts of the certificate. Section 5
+reports the finite checks and the rules for using the method
+in an incident.
 
 \section{Revalidation as a recovery action}
 After a compromised tool adapter has been isolated, an operator needs
 to decide which artifacts to reconstruct before resuming service.
-Examples include cached tool outputs, serialized plans, and derived
+Examples include cached tool outputs, serialised plans, and derived
 configuration. A reconstruction may be expensive even when the original
-artifact is small because it must start from authorized, independently
+artifact is small because it must start from authorised, independently
 validated inputs.
 
 Let $\mathcal G$ be a finite, explicit family of plausible directed
@@ -51,7 +67,7 @@ of suspect state and $t$ denote a target for resumption. Multiple
 origins or targets can be represented by a super-source or super-sink.
 Eligible vertices form a set $U$ disjoint from $\{s,t\}$. Choosing
 $v\in U$ at cost $c(v)>0$ replaces its state with a version independently
-revalidated against the authorized specification. The replacement
+revalidated against the authorised specification. The replacement
 discards suspect incoming dependencies and preserves downstream access
 to the new version. As far as transmission of existing taint is
 concerned, this operation removes $v$ from every $s$-to-$t$ path.
@@ -64,12 +80,19 @@ scenario-specific optima. Here the same set of reconstructions
 must interrupt all suspect paths in every scenario.
 
 \section{When the union is an exact recovery model}
+A single graph is far easier to optimise over than a family,
+and the edge union of the scenarios is the obvious candidate
+for that graph. This section determines when the replacement
+is exact: when cutting the union certifies precisely the
+plans that cut every scenario, and what goes wrong when
+it does not.
+
 For a path $P$, let $I(P)=V(P)\cap U$. A revalidation set $R$
 works in a graph if and only if it intersects $I(P)$ for every
 $s$-to-$t$ path in that graph. Equivalently, the target is unreachable
 from the suspect source after removing $R$. Paths with no eligible
 internal vertex certify that revalidation of these artifacts alone
-cannot authorize resumption.
+cannot authorise resumption.
 
 \begin{theorem}
 A cut in the edge union of $\mathcal G$ always works in every
@@ -86,6 +109,15 @@ $R=U\setminus I(Q)$. Each scenario path has an eligible vertex
 outside $I(Q)$, so $R$ hits it. The set $R$ misses $Q$.
 \end{proof}
 
+The union is therefore safe to optimise over in one direction
+unconditionally: any set that cuts the union cuts every
+scenario. It is exact in both directions, for every candidate
+set, precisely when every path in the union contains the
+eligible vertices of some path from a single scenario. When
+a union path has no such counterpart, the union can demand
+rebuilds that no admitted history requires, and the gap can
+be made arbitrarily large.
+
 Thus the union can be exact even if some paths never occur in a
 single scenario, provided every such path contains a sufficient
 scenario constraint. Only inclusion-minimal eligible path sets
@@ -101,8 +133,64 @@ The union also contains $s\to a\to b\to t$. Set $c(r)=1$
 and $c(a)=c(b)=M$. The optimum costs are one and $1+M$,
 respectively. The gap follows from an incompatible provenance
 hypothesis, even though each edge is individually possible.
+The family is drawn in Figure~\ref{fig:gap}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.9,
+  vtx/.style={circle, draw=inkblue, fill=safeblue!12, inner sep=1.5pt, minimum size=13pt},
+  arr/.style={->, >=stealth, draw=black!70},
+  bad/.style={->, >=stealth, draw=danger, very thick}]
+  \begin{scope}
+    \node[vtx] (s1) at (0,0) {$s$};
+    \node[vtx] (r1) at (1.6,1.1) {$r$};
+    \node[vtx] (t1) at (3.2,0) {$t$};
+    \node[vtx] (a1) at (0.9,-1.3) {$a$};
+    \node[vtx] (b1) at (2.3,-1.3) {$b$};
+    \draw[arr] (s1) -- (r1); \draw[arr] (r1) -- (t1);
+    \draw[arr] (s1) -- (a1); \draw[arr] (b1) -- (t1);
+    \node at (1.6,1.95) {\small first scenario};
+  \end{scope}
+  \begin{scope}[xshift=5.0]
+    \node[vtx] (s2) at (0,0) {$s$};
+    \node[vtx] (r2) at (1.6,1.1) {$r$};
+    \node[vtx] (t2) at (3.2,0) {$t$};
+    \node[vtx] (a2) at (0.9,-1.3) {$a$};
+    \node[vtx] (b2) at (2.3,-1.3) {$b$};
+    \draw[arr] (s2) -- (r2); \draw[arr] (r2) -- (t2);
+    \draw[arr] (a2) -- (b2);
+    \node at (1.6,1.95) {\small second scenario};
+  \end{scope}
+  \begin{scope}[xshift=10.0]
+    \node[vtx] (s3) at (0,0) {$s$};
+    \node[vtx] (r3) at (1.6,1.1) {$r$};
+    \node[vtx] (t3) at (3.2,0) {$t$};
+    \node[vtx] (a3) at (0.9,-1.3) {$a$};
+    \node[vtx] (b3) at (2.3,-1.3) {$b$};
+    \draw[arr] (s3) -- (r3); \draw[arr] (r3) -- (t3);
+    \draw[bad] (s3) -- (a3); \draw[bad] (a3) -- (b3); \draw[bad] (b3) -- (t3);
+    \node at (1.6,0.58) {\footnotesize cost $1$};
+    \node at (0.9,-1.9) {\footnotesize cost $M$};
+    \node at (2.3,-1.9) {\footnotesize cost $M$};
+    \node at (1.6,1.95) {\small edge union};
+  \end{scope}
+\end{tikzpicture}
+\caption{The gap example of this section. Each scenario
+contains only the path through $r$, so the scenario-wise
+optimum is one. The edge union also contains
+$s\to a\to b\to t$, a path no single history admits, and
+the union optimum rises to $1+M$.}
+\label{fig:gap}
+\end{figure}
 
 \section{Computing a revalidation plan}
+The scenario-wise problem still needs an exact method that
+works with the family of histories directly. This section
+gives one. A single scenario reduces to a weighted vertex
+cut, and several scenarios are handled by a search that
+branches on the eligible vertices of a path that is still
+open.
+
 A single scenario is a weighted vertex cut. Split each eligible
 vertex into an entrance and an exit joined by a capacity $c(v)$
 edge. Give other edges capacity greater than the total eligible
@@ -123,7 +211,31 @@ family and $R$. With unit costs, at most $\ell$ eligible
 vertices per witness and a size cap $k$, search uses at most
 $1+\ell+\cdots+\ell^k$ reachability rounds. The parameter bound
 is useful when the smallest actionable witness has few eligible
-components, or when all witness paths are short.
+components, or when all witness paths are short. The branching
+step is drawn in Figure~\ref{fig:branch}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.9,
+  box/.style={draw, rounded corners=2pt, inner sep=4pt, align=center, fill=inkblue!8},
+  leaf/.style={draw=inkblue, fill=safeblue!12, inner sep=4pt, align=center}]
+  \node[box] (root) at (3.4,0) {a witness path $P$ is still open\\ under the current set};
+  \node[box] (ca) at (1.2,-2.0) {add $a$};
+  \node[box] (cb) at (5.6,-2.0) {add $b$};
+  \node[leaf] (la) at (1.2,-3.6) {search again};
+  \node[leaf] (lb) at (5.6,-3.6) {search again};
+  \draw (root) -- (ca); \draw (root) -- (cb);
+  \draw (ca) -- (la); \draw (cb) -- (lb);
+  \node at (3.4,-4.6) {\small a node with no witness path is a certificate;};
+  \node at (3.4,-5.05) {\small a witness path with no eligible vertex closes its branch as infeasible};
+\end{tikzpicture}
+\caption{One branching step of the witness search. Every
+feasible plan must rebuild at least one eligible vertex of
+any path that remains open, so the search branches over
+those vertices; the least-cost terminal node is the exact
+optimum.}
+\label{fig:branch}
+\end{figure}
 
 The general decision problem is NP-complete, even with unit
 costs and a single three-edge path per scenario. Given a graph
@@ -136,6 +248,12 @@ candidate solution is verified by reachability in each scenario.
 
 
 \section{Checking optimality without trusting the solver}
+An exact solver asks to be trusted twice over: that its plan
+works in every scenario, and that no cheaper plan exists.
+This section replaces the second trust with a certificate,
+a proof object that an independent checker can validate
+using only the operations of the recovery model.
+
 A proposed set $R$ of cost $C$ gives an upper bound after
 reachability confirms that it blocks the target in every graph.
 For positive integer costs, proving optimality then amounts to
@@ -188,6 +306,14 @@ at one of the two elementary leaf types. Rational prices are
 optional shortcuts and do not affect completeness.
 \end{proof}
 
+Optimality is therefore checkable without trusting the
+solver. A feasible plan is proved optimal by a certificate
+that closes every cheaper allowance, and whenever a plan is
+optimal such a certificate exists using only branches on
+witness paths and the two elementary leaf tests. Rational
+prices are an optional shortcut within a leaf: they can
+shorten a certificate but are never needed for completeness.
+
 For three unit-cost vertices with residual path sets
 $\{a,b\},\{a,c\},\{b,c\}$, pricing every path at $1/2$
 gives lower bound $3/2$. No unit-cost solution is possible.
@@ -214,6 +340,11 @@ It cannot establish that the admitted dependency histories
 cover what happened in the incident.
 
 \subsection{Sharing proofs for the same rebuild set}
+A certificate tree can repeat the same residual argument many
+times. The records below share those repetitions, storing
+one record for each chosen set rather than one for each
+occurrence in the tree.
+
 For fixed histories, costs and starting allowance, a partial proof
 state is determined by the chosen set $S$. The allowance is the
 starting allowance minus $c(S)$, and the residual paths are those
@@ -247,13 +378,19 @@ used 9,798 bytes. Adding state sharing reduced it to 6,257 bytes,
 a reduction of 36.1\%. The DAG was larger for one and two
 triangles. On the 128 seeded weighted graph pairs, it shared no
 states and used 5,069 bytes in total against 4,125 for the
-path-dictionary tree. The two encodings therefore favor different
+path-dictionary tree. The two encodings therefore favour different
 fixtures. The checker rejected seven negative controls, including
 an omitted child, a forged path, and use of the proof at a higher
 allowance. It also accepted a direct source-to-target witness
 with no eligible vertex.
 
 \section{Exact checks and use in incident response}
+What remains is the evidence and the operating rules. This
+section first reports finite checks of the solver and the
+checker against independent oracles, and then states how
+the method should be bound to the histories an incident
+actually admits.
+
 The checker compares witness search with subset enumeration
 using ordered transitive closure. They agree for both the
 scenario-wise and union optima on all 192 seeded pairs. The
@@ -261,7 +398,7 @@ union costs strictly more on 69 pairs, with a summed gap of
 373 cost units and a maximum gap of 19. These are properties
 of the fixed synthetic design, not observed operational rates.
 The checker also verifies all 1,024 simple graphs on five
-labeled vertices against an independent vertex-cover oracle.
+labelled vertices against an independent vertex-cover oracle.
 In the explicit gap family it recovers costs one and 501 at
 $M=500$.
 A separate check enumerates all 1,024 ordered pairs of forward
@@ -280,8 +417,9 @@ is excluding a genuine history or treating a contaminated
 revalidation tool as independent. A prospective exercise should
 blind the solver to a known ground-truth log, inject both missing
 and mutually exclusive edges, and measure unnecessary rebuilds
-and remaining reachable taint. Use runtime isolation until the
-chosen reconstruction and the resumption authorization are checked.
+and remaining reachable taint. Runtime isolation should be kept
+in place until the chosen reconstruction and the resumption
+authorisation are checked.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

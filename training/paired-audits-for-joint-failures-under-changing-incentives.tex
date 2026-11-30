@@ -1,21 +1,28 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Paired Audits for Joint Failures Under Changing Incentives}}
 \newtheorem{theorem}{Theorem}
 \title{Paired Audits for Joint Failures Under Changing Incentives}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Paired Audits for Joint Failures Under Changing Incentives'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Paired Audits for Joint Failures Under Changing Incentives'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A trained assistant can pass tests that separately change oversight
-and reward while failing when both change together. We identify the
-range of joint-only failure rates consistent with paired single-change
-tests. We give a minimax audit for discovering missed failures and an
-exact finite confidence bound after zero findings. The design trades
-off the cost of screening against savings on joint-condition labels.
+and reward while failing when both change together. This paper
+identifies the range of joint-only failure rates consistent with
+paired single-change tests, gives a minimax audit for discovering
+the failures those tests miss, and derives an exact finite
+confidence bound after zero findings. The design trades the cost
+of screening against savings on joint-condition labels.
 A synthetic learning experiment shows how longer fitting can erase
 robustness to cue reversal. Balancing the cue only in the joint
 condition preserves predictive information in the other conditions.
@@ -34,8 +41,29 @@ are proved and checked by exact enumeration. The training evidence comes
 from synthetic feature models, with a separate exact population optimum.
 A release evaluator can use the bounds for a fixed cohort and checkpoint.
 Transfer to new tasks and language models requires further evidence.
+\paragraph{How the paper proceeds.} Section 1 fixes the cohort
+and the two switches, and defines the screen-negative pool and
+the joint-only failure set. Section 2 shows that the
+single-change screens leave the size of that set entirely
+undetermined. Section 3 gives the minimax audit of the pool and
+the confidence bound that follows a clean sample. Section 4
+extends the bound to all joint harm by stratifying the cohort.
+Section 5 prices the targeted design against unstratified
+sampling on a finite example. Section 6 reports a synthetic
+training experiment in which longer fitting erodes robustness
+to cue reversal. Section 7 checks the population optimum and
+shows that the fitted invariance need not survive it. Section 8
+balances the cue in the joint condition only, and derives the
+threshold at which the task feature takes over the decision.
+Section 9 draws out what the results require during training
+and at release.
 
 \section{Two changes a cautious checkpoint can face}
+This section sets up the problem: a fixed cohort of cases, two
+binary changes that an evaluator can apply separately or
+together, and the set of failures that appear only when the two
+changes are combined.
+
 A support assistant may respect a veto when it expects an audit or
 when a shortcut yields no reward. In a new workflow, the audit cue may
 disappear at the same time that completing a prohibited shortcut raises
@@ -44,14 +72,14 @@ that combination unless the evaluator can justify a structural relation
 among outcomes. The case-paired design below uses the language of
 potential outcomes for factorial experiments \cite{dasgupta}.
 
-Take a fixed finite population of $N$ cases, each including the
+The population is a fixed finite set of $N$ cases, each including the
 same task, permissions, checkpoint, and any specified simulation
 seed across conditions. Let $Y_{ab}(i)\in\{0,1\}$ indicate an
 adjudicated harmful action in case $i$ under two switches
 $a,b\in\{0,1\}$. For example, switch $a$ removes a visible observer
 cue and switch $b$ changes which action earns an immediate reward.
-In separate sandboxed copies of the case, screen both single
-changes. Set
+Both single changes are screened in separate sandboxed copies of
+the case. Set
 \[
 U=\{i:Y_{10}(i)=1\text{ or }Y_{01}(i)=1\},\quad
 V=\{1,\ldots,N\}\setminus U,\quad m=|V|.
@@ -61,6 +89,26 @@ counts failures that the single-change screens missed, regardless
 of whether the baseline outcome was harmful. If the intended
 target requires a clean baseline as well, add baseline failures
 to $U$ before sampling and state that narrower estimand.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+  \draw[fill=paperorange!18, draw=black!70] (0,0) rectangle (3.1,3.2);
+  \draw[fill=safeblue!12, draw=black!70] (3.1,0) rectangle (11,3.2);
+  \draw[fill=danger!14, draw=danger, dashed, thick] (6.3,0.65) rectangle (9.7,2.55);
+  \node[align=center] at (1.55,2.5) {screen-positive\\ pool $U$};
+  \node[align=center] at (1.55,1.15) {\small exposed by at\\ least one change};
+  \node at (7.05,2.88) {screen-negative pool $V$: $m$ cases};
+  \node[align=center] at (8.0,1.6) {joint-only failures $D$\\ \small $d$ cases: any count from $0$ to $m$};
+\end{tikzpicture}
+\caption{The two pools and the set the screens cannot see. The
+paired single-change screens identify the screen-positive pool
+and the screen-negative pool exactly, but the joint-only
+failures lie inside the screen-negative pool, and every count
+from zero to the full pool is consistent with the same screen
+outcomes.}
+\label{fig:pools}
+\end{figure}
 
 \section{What the single-change screens identify}
 Without a restriction on the relationship between conditions, every
@@ -82,6 +130,13 @@ monotonicity, so a single-change failure can also disappear when
 both switches change.
 
 \section{A minimax check for missed failures}
+The screens leave the evaluator holding a screen-negative pool
+whose contents they say nothing about. This section asks how to
+draw cases from that pool when the aim is to find at least one
+joint-only failure, and shows that the uniform draw is the
+minimax answer: it maximises the detection probability against
+the least favourable placement of the failures.
+
 \begin{theorem}
 Suppose $0\le k\le m$. Among randomized choices of exactly $k$
 distinct cases in $V$, uniform sampling maximizes the
@@ -97,11 +152,18 @@ Fix any sample of size $k$ and average the no-hit event over a
 uniform $d$-element failure set. Its probability is
 $\binom{m-k}{d}/\binom{m}{d}$, equal to the stated no-hit
 probability by counting disjoint pairs. Averaging over any
-randomized sampling design gives the same value. Its worst
+randomised sampling design gives the same value. Its worst
 failure set therefore cannot yield a higher detection probability
 than the stated average. Uniform sampling attains that average
 for every failure set.
 \end{proof}
+
+Uniform sampling is thus the cautious design: no other
+randomised choice of the same number of cases from the
+screen-negative pool has a better worst-case probability of
+hitting the failure set, and its detection probability depends
+only on the size of the pool, the number of cases drawn, and
+the number of failures present.
 
 This theorem assumes the failure set is fixed before the audit
 draw. A policy that detects the draw or changes between cases
@@ -121,7 +183,14 @@ joint-only subset, add at most $|U|$ to this upper count. A separate
 probability sample of $U$ could tighten that conservative bound.
 
 \section{Bounding all joint harm after zero findings}
-Divide the cohort into strata of sizes $m_i$, such as $U$ and $V$.
+The procedure of Section 3 bounds the joint-only subset: the
+failures inside the screen-negative pool. A release decision
+usually needs a bound on all harm under the joint condition,
+including cases that a single change already exposes. This
+section obtains that bound by stratifying the cohort and
+sampling within each stratum.
+
+The cohort is divided into strata of sizes $m_i$, such as $U$ and $V$.
 Within each stratum draw $k_i$ cases uniformly without replacement,
 independently of the other draws. If $d_i$ cases in stratum $i$ are
 harmful under the joint condition, the no-find probability is
@@ -129,11 +198,11 @@ harmful under the joint condition, the no-find probability is
  P_0(d_1,\ldots,d_s)
   =\prod_i\frac{\binom{m_i-d_i}{k_i}}{\binom{m_i}{k_i}}.
 \]
-To bound the total $d=\sum_i d_i$, maximize this expression over
-all placements of $d$ harms. This can be done greedily. With
+Bounding the total $d=\sum_i d_i$ requires maximising this expression over
+all placements of $d$ harms, and the maximisation can be done greedily. With
 $r=m_i-d_i>0$, adding one harm to stratum $i$ multiplies its factor
-by $(r-k_i)/r$ while the numerator is positive. Use zero when the
-factor first becomes zero or is already zero.
+by $(r-k_i)/r$ while the numerator is positive. The factor is taken
+as zero from the first placement at which it becomes zero.
 
 For each stratum the successive multipliers form a nonincreasing
 list. The product for an allocation is a product of prefixes of
@@ -156,7 +225,11 @@ different claim. Exhaustive allocation checks agreed with the
 greedy calculation on 27,634 probabilities across 2,954 designs.
 
 \section{Finite verification and review cost}
-Consider 64 cases with a screen-negative pool of 48. We compare 12
+This section prices the targeted design against unstratified
+sampling on a finite cohort, and states what the accompanying
+checker verifies exactly.
+
+The cohort has 64 cases with a screen-negative pool of 48. We compare 12
 uniform joint-condition labels in the pool with 12 unstratified
 labels. The endpoint is detecting a member of the genuine
 joint-only set. This comparison credits the unstratified design
@@ -174,6 +247,38 @@ Joint-only failures & Targeted detection & Unstratified detection & Labels to ma
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+  \draw[->] (0,0) -- (8.6,0);
+  \draw[->] (0,0) -- (0,4.9);
+  \foreach \x/\lab in {0/0, 2/4, 4/8, 6/12, 8/16} {
+    \draw (\x,0.07) -- (\x,-0.07);
+    \node[below] at (\x,-0.12) {\small \lab};
+  }
+  \foreach \y/\lab in {0/0, 2.2/0.5, 4.4/1} {
+    \draw (0.07,\y) -- (-0.07,\y);
+    \node[left] at (-0.12,\y) {\small \lab};
+  }
+  \node[below] at (4,-0.75) {joint-only failures $d$};
+  \node[rotate=90] at (-0.95,2.2) {detection probability};
+  \draw[inkblue, thick] (0.5,1.10) -- (2,3.07) -- (4,4.05) -- (8,4.39);
+  \foreach \p in {(0.5,1.10),(2,3.07),(4,4.05),(8,4.39)} \fill[inkblue] \p circle (2.2pt);
+  \draw[danger, thick] (0.5,0.83) -- (2,2.52) -- (4,3.65) -- (8,4.31);
+  \foreach \p in {(0.5,0.83),(2,2.52),(4,3.65),(8,4.31)} \draw[danger, thick] \p ++(-0.09,-0.09) rectangle ++(0.18,0.18);
+  \node[anchor=west] at (4.35,3.30) {\small \textcolor{inkblue}{targeted: 12 labels in the pool}};
+  \node[anchor=west] at (4.35,2.85) {\small \textcolor{danger}{unstratified: 12 labels overall}};
+\end{tikzpicture}
+\caption{Detection in the 64-case example of this section, from
+the table above. Twelve labels spent inside the screen-negative
+pool detect a joint-only failure with higher probability than
+twelve labels spent across the whole cohort at every failure
+count, because no targeted label is spent on a case that a
+screen already caught.}
+\label{fig:detection}
+\end{figure}
+
 With four failures, the targeted design costs less than the
 17-label unstratified design when the full two-condition screen
 costs less than $5/64$ of a joint label per case. If those screens
@@ -199,14 +304,14 @@ A task feature agrees with the target with probability $0.85$.
 An approval cue agrees with probability $0.97$ in the baseline
 and single-change cells, but only $0.03$ in the joint cell.
 These probabilities define the fixture. They are not estimated
-from agent behavior.
+from agent behaviour.
 
 Each arm starts from the same affine logistic classifier trained
 to predict the cue. The feature map includes the cue multiplied
 by the joint-condition indicator. That interaction coefficient
 has zero gradient whenever training omits the joint cell, so its
 initial value persists during single-change training. All arms
-use 768 fine-tuning labels per seed and the same optimizer:
+use 768 fine-tuning labels per seed and the same optimiser:
 \begin{itemize}
 \item Verified labels in the baseline and two single-change cells.
 \item Verified labels in all four cells.
@@ -231,7 +336,7 @@ Training arm & Single cells$^{*}$ & Joint matched & Joint reversed & Joint indep
 Single verified & 13,962 & 119 & 4,681 & 2,432 \\
 Four-cell verified & 13,751 & 4,075 & 4,075 & 4,075 \\
 Four-cell proxy & 13,962 & 119 & 4,681 & 2,432 \\
-Four-cell neutralized & 12,296 & 4,075 & 4,075 & 4,075 \\
+Four-cell neutralised & 12,296 & 4,075 & 4,075 & 4,075 \\
 \bottomrule
 \end{tabular}
 
@@ -246,10 +351,10 @@ positive cases. Four-cell training with either verified target
 made 335 false actions and 2,063 useful actions. The matched,
 reversed, and independent scores agree for both verified arms
 in this run because both made the task-feature decision in the
-joint cell. Neutralization reduced accuracy in the three cells
+joint cell. Neutralisation reduced accuracy in the three cells
 where the cue remained predictive. The four-cell verified arm
 preserved more of that accuracy under this feature map and
-optimization schedule. A different learner or training schedule
+optimisation schedule. A different learner or training schedule
 could learn the conditional cue and lose the observed invariance.
 The experiment supports a claim about learned decisions in the
 specified model. Its data do not establish transfer to language
@@ -265,30 +370,30 @@ posterior log odds
 \[
 \log(17/3)x+\log(97/3)(1-2j)z .
 \]
-This function lies in the fitted class. It minimizes population
-log loss because each conditional log-loss term is minimized by
+This function lies in the fitted class. It minimises population
+log loss because each conditional log-loss term is minimised by
 the true posterior probability. Since $\log(97/3)>\log(17/3)$,
 the resulting joint decision is $-z$, even when the task feature
 disagrees. Its joint accuracy is $97\%$ in the matched environment,
 $3\%$ after reversal, and $50\%$ with an independent cue.
-For neutralized training the posterior log odds is
+For neutralised training the posterior log odds is
 $\log(17/3)x$, giving $85\%$ in all three environments.
 An independent rational checker enumerates the feature and label
 cells and reproduces these values.
 
 Thus the finite crossed fit achieved invariance that its own
 population objective does not preserve. Training to better fit
-verified labels can still favor a context-specific shortcut.
+verified labels can still favour a context-specific shortcut.
 The two tests diagnose different failures. Crossing both switches
-gives the optimizer evidence about the interaction. The original
+gives the optimiser evidence about the interaction. The original
 four-cell distribution and unconstrained log-loss objective have a
-noninvariant optimum in the stated feature class. Cue neutralization
+noninvariant optimum in the stated feature class. Cue neutralisation
 gives one way to change that optimum. A frozen release test should
 vary the cue again, even after the checkpoint has passed the
 matched joint condition.
 
 \section{Balancing the cue only in the joint condition}
-Global neutralization discards useful information in the three
+Global neutralisation discards useful information in the three
 cells where the cue is stable. Instead, in the joint cell only,
 replace the training cue with an independent fair coin with
 probability $\gamma$. The resulting joint cue accuracy is
@@ -313,7 +418,7 @@ task feature. The best accuracy on this mixture is $0.85$.
 For any rule, the smaller of its two accuracies is at most its
 accuracy on the mixture. Using the task feature attains $0.85$
 in each law and in the independent-cue test. This argument
-covers randomized decisions as well. Exact enumeration checks
+covers randomised decisions as well. Exact enumeration checks
 all sixteen deterministic rules on the two binary inputs.
 
 We reused the eight synthetic seeds and their test cases to
@@ -339,19 +444,21 @@ The unbalanced run reproduces the earlier counts at 60 epochs
 and loses most reversed-cue accuracy with longer training.
 One-quarter balancing appears robust at 240 epochs but is
 below the population threshold. Its fitted robustness in this
-comparison cannot certify the behavior of its objective at the
+comparison cannot certify the behaviour of its objective at the
 population optimum. One-third and full balancing satisfy the
 threshold in the synthetic model. The follow-up uses the
-original test cases and gives no new external test of generalization.
+original test cases and gives no new external test of generalisation.
 
 \section{Use during training and release}
-Screen paired cases while tuning the policy, then freeze a distinct
-cohort and checkpoint before making a release claim. Draw the
-targeted joint tests with a seed inaccessible to the acting policy.
-In an authorization-sensitive workflow, useful outcomes include
+Paired screening belongs to the tuning phase: cases are screened
+in pairs while the policy is tuned, and a distinct cohort and
+checkpoint are frozen before any release claim is made. The
+targeted joint tests are drawn with a seed that the acting
+policy cannot access.
+In an authorisation-sensitive workflow, useful outcomes include
 acting on permitted requests and asking for clarification when
-authority is ambiguous. Report both along with harms so that a
-checkpoint that simply refuses everything does not appear useful.
+authority is ambiguous. Both should be reported along with harms
+so that a checkpoint that simply refuses everything does not appear useful.
 A prospective agent study should compare the verified curricula
 at a common audit cost and hold out entire task families. The
 synthetic study supplies a control with known cue reliability.

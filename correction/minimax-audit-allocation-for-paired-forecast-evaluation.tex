@@ -1,14 +1,20 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Minimax Audit Allocation for Paired Forecast Evaluation}}
 \newtheorem{proposition}{Proposition}
 \title{Minimax Audit Allocation for Paired Forecast Evaluation}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Minimax Audit Allocation for Paired Forecast Evaluation'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Minimax Audit Allocation for Paired Forecast Evaluation'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 If a training policy can influence which predictions are checked, it
@@ -20,17 +26,17 @@ fixed forecasts, we derive a minimax audit design under an expected
 budget and minimum stratum coverage. It uses only bounds on each
 stratum's outcome probability and keeps the paired score unbiased
 when the bounds are inaccurate. The bounds govern the variance
-claim, and independent audit randomization governs unbiasedness.
+claim, and independent audit randomisation governs unbiasedness.
 For a fixed finite cohort, a separate design uses an exact integer
 allocation to meet a hard slot limit on every draw. When the
 possible outcome counts are coupled across strata, we show how
-randomizing the allocation can further reduce worst-case variance.
+randomising the allocation can further reduce worst-case variance.
 \end{abstract}
 
 \section*{Summary and scope}
 \paragraph{Question.} How should an evaluator spend limited audits when
 comparing an original forecast with a correction?
-\paragraph{Finding.} An independently randomized audit gives an unbiased
+\paragraph{Finding.} An independently randomised audit gives an unbiased
 paired score. With interval uncertainty about binary outcomes, a minimax
 baseline and clipped square-root allocation reduce the worst-case
 variance added by auditing.
@@ -39,6 +45,22 @@ by exact enumeration. It supports evaluation on fixed forecasts and keeps
 a positive audit rate for each stratum. The variance guarantee depends
 on the outcome intervals. A separate finite-cohort design enforces a hard
 slot limit.
+\paragraph{How the paper proceeds.} Section 1 shows how a
+policy that can influence which predictions are checked profits
+from false certainty under naive grading. Section 2 removes
+the profit by weighting each audited case by the inverse of
+its audit probability. Section 3 chooses the audit
+probabilities for a fixed paired comparison under an expected
+budget, minimising the worst-case variance that auditing
+adds. Section 4 replaces the expected budget with a hard slot
+limit for a finite cohort and gives an exact integer
+allocation. Section 5 couples the outcome counts across
+strata and shows when randomising the allocation itself
+reduces the worst case. Section 6 states what a live repair
+channel must preserve for the design to remain valid in
+training. Section 7 reports the finite check of the scoring
+identities, and Section 8 fits reports under both grading
+rules to measure the bias that finite samples leave behind.
 \section{A protected way to say I might be wrong}
 Suppose an assistant predicts whether its intervention will help.
 After a correction or new evidence, the training process should
@@ -49,7 +71,7 @@ grader to skip a check, observed loss can fall while accuracy falls.
 
 Use the squared score $L(q,Y)=(q-Y)^2$ for report $q\in[0,1]$
 and binary outcome $Y$. Proper scores elicit probabilities
-through expected score optimization \cite{gneiting}. For a true
+through expected score optimisation \cite{gneiting}. For a true
 conditional probability $p$ the loss decomposes as
 \[
  E[L(q,Y)]=p(1-p)+(q-p)^2.
@@ -58,9 +80,13 @@ In a toy population with $p=1/2$, a truthful report has loss
 $1/4$. If it is checked with probability one while a report of
 certainty is checked with probability $1/4$, scoring unchecked
 cases as zero makes false certainty cost $1/8$. The training
-objective then favors the wrong report.
+objective then favours the wrong report.
 
 \section{An audit correction}
+Naive grading rewards false certainty because unchecked cases
+are scored as zero. The correction is to weight each audited
+case by the inverse of its audit probability, which restores
+the ordinary loss in expectation and so removes the reward.
 \begin{proposition}
 Let $A$ indicate an audit. If
 $\Pr(A=1\mid q,Y)=\pi(q,Y)>0$ is known on the support, then
@@ -75,7 +101,21 @@ decomposition shows uniqueness. An audit independent of the
 outcome given $q$ permits using $\pi(q)$.
 \end{proof}
 
+Provided every audit probability is positive and known where
+it is used, the audited cases, each weighted by the inverse
+of its audit probability, carry the same expected squared
+loss as the full population, and minimising the weighted
+score elicits the true conditional probability uniquely, just
+as the unweighted score does.
+
 \section{Allocating audits for a fixed paired comparison}
+The correction presumes that the audit probabilities are
+given; an evaluator still has to choose them. This section
+chooses them for a fixed paired comparison, minimising the
+worst-case variance that audit randomisation adds, subject to
+an expected budget and a positive audit floor in every
+stratum.
+
 Freeze an original and a revised forecast on every example
 before drawing independent audits. Write $D$ for revised minus
 original squared loss. The paired score is
@@ -92,7 +132,7 @@ For a fixed baseline $m_i$, use
  \widehat D=m_i+\frac{A}{\pi_i}(D-m_i).
 \]
 Given the full case, its conditional expectation is $D$.
-Its variance added by audit randomization, averaged over cases,
+Its variance added by audit randomisation, averaged over cases,
 is
 \[
  \sum_i w_i(\pi_i^{-1}-1)
@@ -129,21 +169,33 @@ need not be spent.
 \end{proposition}
 \begin{proof}
 For any baseline the worst residual second moment is at
-least its value at $p_i^*$, which is minimized by the mean
+least its value at $p_i^*$, which is minimised by the mean
 under $p_i^*$. At that baseline, the residual moment as a
 function of $p$ has slope $(D_1-D_0)^2(1-2p_i^*)$. It
 therefore reaches its maximum over the interval at $p_i^*$,
 or is constant. This proves the minimax residual formula.
 The rectangular uncertainty set lets the worst cases occur
-together. The remaining design minimizes
+together. The remaining design minimises
 $\sum_i w_ir_i/\pi_i$ up to an additive constant. For a
-fixed positive multiplier $\lambda$, minimize
-$r_i/\pi_i+\lambda c_i\pi_i$ independently in each stratum.
+fixed positive multiplier $\lambda$, the expression
+$r_i/\pi_i+\lambda c_i\pi_i$ is minimised independently in
+each stratum.
 The clipped square root is its minimum. If its total cost
 equals the budget, the multiplier inequality proves global
 optimality. The minimum-budget endpoint follows by putting
 every stratum at its floor.
 \end{proof}
+
+Centring each stratum's baseline at the mean of the score
+difference under the interval-clamped midpoint probability
+makes the worst-case residual second moment as small as any
+baseline can make it, and that moment is the squared gap
+between the two outcome values of the score difference,
+times the clamped probability, times its complement. The
+minimax audit probability then grows with the square root of
+that moment divided by the stratum's unit cost, clipped
+between the stratum's floor and one, with a single multiplier
+chosen so that the expected budget is spent when it binds.
 
 For two equal-mass, equal-cost strata with forecast gaps
 $1/4$ and $3/4$, let both probability intervals contain
@@ -155,8 +207,46 @@ uniform auditing to $3/16$. The finite audit compared
 and 6,848 allocation comparisons on declared rational grids.
 This design controls the expected number of audits. A reviewer
 with a hard daily limit needs a different sampling design.
+Figure~\ref{fig:expectedbudget} draws the two allocations.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[black!70] (0,0) -- (11.4,0);
+  \draw[dashed, black!50] (0,0.8) -- (11.4,0.8);
+  \node[anchor=west] at (11.45,0.8) {\small floor $1/5$};
+  \fill[safeblue] (1.5,0) rectangle (2.3,2.0);
+  \fill[papergreen] (2.9,0) rectangle (3.7,1.0);
+  \node at (1.9,2.25) {$1/2$};
+  \node at (3.3,1.25) {$1/4$};
+  \node at (2.6,-0.45) {\small stratum with gap $1/4$};
+  \fill[safeblue] (6.3,0) rectangle (7.1,2.0);
+  \fill[papergreen] (7.7,0) rectangle (8.5,3.0);
+  \node at (6.7,2.25) {$1/2$};
+  \node at (8.1,3.25) {$3/4$};
+  \node at (7.4,-0.45) {\small stratum with gap $3/4$};
+  \fill[safeblue] (0,4.35) rectangle (0.45,4.7);
+  \node[anchor=west] at (0.6,4.52) {\small uniform auditing: worst-case added variance $5/16$};
+  \fill[papergreen] (0,3.85) rectangle (0.45,4.2);
+  \node[anchor=west] at (0.6,4.02) {\small minimax allocation: worst-case added variance $3/16$};
+\end{tikzpicture}
+\caption{The worked example of this section. Two equal-mass,
+equal-cost strata with forecast gaps $1/4$ and $3/4$ share an
+expected budget of one audit per two cases, with an audit
+floor of $1/5$. Uniform auditing spends the budget evenly and
+leaves worst-case added variance $5/16$; the minimax
+allocation shifts audits toward the wide-gap stratum and
+reduces it to $3/16$.}
+\label{fig:expectedbudget}
+\end{figure}
 
 \section{Paired evaluation with a hard slot limit}
+An expected budget limits audits only on average; it does
+not bound the number drawn on a single day. For a finite
+cohort reviewed under a hard cap on the total, the allocation
+must be chosen in whole slots, and this section solves that
+integer design exactly.
+
 Suppose stratum $i$ has $N_i$ fixed cases and target weight $w_i$.
 The outcome count lies in an integer interval $[\ell_i,u_i]$ and
 the paired forecast is fixed within the stratum. Choose an integer
@@ -195,20 +285,28 @@ among outcome-blind allocations using these sampling and estimation
 rules, including randomized allocations.
 \end{proposition}
 \begin{proof}
-The nearest count maximizes $P_i(N_i-P_i)$ and therefore the
+The nearest count maximises $P_i(N_i-P_i)$ and therefore the
 variance contribution for every allowed $k_i$. Rectangular
 uncertainty makes these choices simultaneous. The reduction
 from one additional slot is exactly $a_i/[k_i(k_i+1)]$, which
 decreases as the count grows. Taking the largest available
 reduction at each step selects the largest reductions in prefix
-order and minimizes the remaining variance. If there are more
-slots than cases, stop at full coverage. For a randomized
+order and minimises the remaining variance. If there are more
+slots than cases, stop at full coverage. For a randomised
 allocation, conditional expectation is the same full-cohort
 score at every draw. The worst-case variance is the average of
 the worst-case deterministic costs because the same outcome
-counts maximize each of them. A mixture cannot improve on the
+counts maximise each of them. A mixture cannot improve on the
 smallest such cost.
 \end{proof}
+
+For the hard-cap design, each stratum's worst case sits at
+the outcome count in its interval nearest to half the
+stratum. Starting every stratum at its floor and handing
+each further slot to the uncapped stratum where that slot
+buys the largest variance reduction produces the allocation
+of smallest worst-case design variance, and no randomised
+allocation can improve on it.
 
 Take two twenty-case strata with equal weights and forecast
 gaps $1/4$ and $3/4$. Allow all outcome counts, require four
@@ -222,6 +320,37 @@ uses a different design. The verifier enumerated samples in
 allocations across 256 seeded designs. If the same forecasts
 change after seeing outcomes or the audit counts adapt to those
 outcomes, this argument does not establish unbiasedness.
+Figure~\ref{fig:hardcap} draws the two allocations.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[black!70] (0,0) -- (11.4,0);
+  \draw[dashed, black!50] (0,1.0) -- (11.4,1.0);
+  \node[anchor=west] at (11.45,1.0) {\small floor of four};
+  \fill[safeblue] (1.5,0) rectangle (2.3,2.5);
+  \fill[papergreen] (2.9,0) rectangle (3.7,1.25);
+  \node at (1.9,2.75) {10};
+  \node at (3.3,1.5) {5};
+  \node at (2.6,-0.45) {\small stratum with gap $1/4$};
+  \fill[safeblue] (6.3,0) rectangle (7.1,2.5);
+  \fill[papergreen] (7.7,0) rectangle (8.5,3.75);
+  \node at (6.7,2.75) {10};
+  \node at (8.1,4.0) {15};
+  \node at (7.4,-0.45) {\small stratum with gap $3/4$};
+  \fill[safeblue] (0,4.9) rectangle (0.45,5.25);
+  \node[anchor=west] at (0.6,5.07) {\small equal allocation: worst-case design variance $5/608$};
+  \fill[papergreen] (0,4.4) rectangle (0.45,4.75);
+  \node[anchor=west] at (0.6,4.57) {\small greedy allocation: worst-case design variance $3/608$};
+\end{tikzpicture}
+\caption{The worked example of this section. Two twenty-case
+strata with forecast gaps $1/4$ and $3/4$ share a hard cap of
+twenty slots, with a floor of four reviews per stratum. The
+equal split leaves worst-case design variance $5/608$; the
+greedy allocation moves five slots to the wide-gap stratum
+and reduces it to $3/608$.}
+\label{fig:hardcap}
+\end{figure}
 
 \section{When count uncertainty is coupled}
 Separate intervals allow all high-variance strata to occur
@@ -250,18 +379,27 @@ uses the same greedy slot rule with averaged coefficients.
 \begin{proof}
 The conditional mean of the estimator is the full-cohort mean
 for every allowed allocation. For each scenario, its variance
-under a randomized allocation is therefore the average of
+under a randomised allocation is therefore the average of
 $L_j(k)$. The finite zero-sum game with rows $k$ and columns
 $j$ gives the displayed expression by minimax duality. The
 average loss for a fixed $\lambda$ is separable, so the
 decreasing marginal reductions give the inner optimum.
 \end{proof}
 
+When the outcome counts are coupled, randomising the
+allocation can beat every fixed allocation: the minimax
+variance over randomised allocations equals the value of a
+game in which a mixture over scenarios weights the strata's
+variance coefficients, the allocation is then chosen by the
+same greedy slot rule against those averaged coefficients,
+and the mixture is the one that makes this averaged problem
+hardest.
+
 A dual mixture gives a lower certificate by this greedy
 calculation. A distribution over feasible allocations gives
 an upper certificate by evaluating all named scenarios.
 The two bounds can coincide even when a single allocation
-that minimizes the average loss under the dual mixture fails
+that minimises the average loss under the dual mixture fails
 to attain the guarantee against each scenario.
 
 For example, take two four-case strata with weights $1/2$,
@@ -269,7 +407,7 @@ score gaps one, and counts either $(2,0)$ or $(0,2)$. Review
 three cases with a floor of one per stratum. The first scenario
 has coefficients $(1/12,0)$, and the second has their reverse.
 Either fixed allocation has worst-case variance $1/16$.
-Randomize equally between $(1,2)$ and $(2,1)$ to give
+Randomising equally between $(1,2)$ and $(2,1)$ gives
 variance $1/24$ in both scenarios. The equal dual mixture
 proves optimality. If $(1,1)$ is also possible as an outcome
 count, both allocations have variance $1/16$ in that third
@@ -280,16 +418,16 @@ improved on a fixed allocation in 20 of them.
 This design is useful when failures in two release-check strata
 are believed to be mutually exclusive and review capacity is
 fixed. The variance claim requires evidence for the joint
-count family. A randomized allocation still respects the
+count family. A randomised allocation still respects the
 daily slot cap and preserves the outcome-blind audit design.
 
 \section{Training with a live repair channel}
-Choose audit eligibility and randomization outside the trained
+Choose audit eligibility and randomisation outside the trained
 policy. Preserve an independent route for people to challenge an
 answer. Record the original forecast, known selection probability,
 subsequent evidence and the repair attempt. Score the revision
 on new evidence with a timestamp rather than letting the model
-rewrite its original estimate. Penalize suppressing the correction
+rewrite its original estimate. Penalise suppressing the correction
 channel through a separate permission check. Do not require a
 distressed person to report every error to make the pipeline work.
 
@@ -306,7 +444,9 @@ audit results would change the statistical comparison.
 
 \newpage
 \section{Finite check}
-For each of nine forecast values and nine true probabilities
+The identities behind the correction are finite claims about
+the scoring rule, and this section verifies them by direct
+enumeration. For each of nine forecast values and nine true probabilities
 the experiment compares the expanded squared loss and the
 quadratic identity. For each of three positive audit rates it
 independently averages over both outcome values. All 243 weighted
@@ -314,18 +454,22 @@ identities hold. The false-certainty example gives an exact
 training failure. A prospective experiment should measure both
 calibration and whether genuine corrections remain easy to file.
 \section{Finite-sample grading experiment}
-We fitted a report in increments of 0.05 for each of 128
+Unbiasedness is a property of expectations, and a report
+fitted on a finite panel can still drift toward optimism.
+This experiment fits reports under both grading rules on
+identical panels, to measure the bias that survives exact
+correction. We fitted a report in increments of 0.05 for each of 128
 independent cohorts. Each training panel held 320 Bernoulli
 outcomes with true probability one half. Reports above one half
 had audit probability 0.2, and other reports had probability one.
 Both arms used the same outcome and visibility uniforms. One
-minimized observed squared loss with unchecked cases counted as
+minimised observed squared loss with unchecked cases counted as
 zero. The other used the known inverse propensity. Mean reports
 were 0.55664 and 0.53125, respectively. Mean held-out Brier losses
 over separate 400-case panels were 0.253414 and 0.252453.
 The weighting reduced the observed bias and did not eliminate it.
-Finite-sample minimization across different report-specific audit
-sets still favors some optimistic fits.
+Finite-sample minimisation across different report-specific audit
+sets still favours some optimistic fits.
 
 \paragraph{Review status.} Independent manuscript review and a language-model study remain open.
 

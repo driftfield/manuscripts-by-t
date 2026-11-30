@@ -1,14 +1,20 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\usepackage{tikz}
+\definecolor{safeblue}{HTML}{56B4E9}
+\definecolor{paperorange}{HTML}{E69F00}
+\definecolor{papergreen}{HTML}{009E73}
+\definecolor{danger}{HTML}{D55E00}
+\definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Revocation Latency for Disconnected Agent Tools}}
 \newtheorem{theorem}{Theorem}
 \title{Revocation Latency for Disconnected Agent Tools}
 \author{T}
-\date{(compiled 28 November 2026)}
+\date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Revocation Latency for Disconnected Agent Tools'', revision 1, 28 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Revocation Latency for Disconnected Agent Tools'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A remote authority cannot instantly revoke a capability at a disconnected
 tool. A lease limits the stale window only if time is bounded at the
@@ -33,20 +39,42 @@ timing model.
 checked against an integer-time oracle. A tool can apply it at the sink
 when staging disconnected work. The result needs a trusted clock, a valid
 drift contract and enforced commit timing.
+\paragraph{How the paper proceeds.} Section 1 states the
+simplest timing model, a bounded clock lag, and bounds the
+window in which stale effects can occur after revocation.
+Section 2 derives the exact interval of possible authoritative
+times under a bounded clock rate, and the most permissive safe
+expiry test that interval supports. Section 3 handles
+attestations that arrive out of order, maintaining the same
+interval through an ordered index. Section 4 reports the finite
+checks against independent enumerations. Section 5 applies the
+tests to an offline adapter and states what a physical
+deployment must still measure.
 
 \section{Model and result}
-Let $e$ be a signed expiry time, $r$ the remote revocation time, and $\delta$ the maximum amount by which the tool clock can lag authoritative time. Admit an effect only while local time is strictly less than $e$. Then any admitted effect has real time $t<e+\delta$. The interval after revocation during which stale effects can occur has length at most $\max(0,e+\delta-r)$. The bound needs a clock that cannot be reset or stalled beyond $\delta$. Once a connected effect gate observes a newer epoch, comparing and committing under the same atomic gate prevents a check-then-use race. This is an instance of complete mediation \cite{saltzer}.
+A lease bounds the harm from a late revocation only if the
+tool's clock stays within a known distance of authoritative
+time. This section uses the simplest such model, a bounded lag,
+and derives the length of the window in which stale effects can
+still occur after revocation.
+
+Let $e$ be a signed expiry time, $r$ the remote revocation time, and $\delta$ the maximum amount by which the tool clock can lag authoritative time. Suppose an effect is admitted only while local time is strictly less than $e$. Then any admitted effect has real time $t<e+\delta$. The interval after revocation during which stale effects can occur has length at most $\max(0,e+\delta-r)$. The bound needs a clock that cannot be reset or stalled beyond $\delta$. Once a connected effect gate observes a newer epoch, comparing and committing under the same atomic gate prevents a check-then-use race. This is an instance of complete mediation \cite{saltzer}.
 
 \section{Expiry under bounded clock drift}
+This section derives the exact interval of authoritative times
+consistent with the tool's authenticated observations, under a
+bound on the rate of its local clock, and turns that interval
+into an expiry test. Earlier work frames neighbouring questions.
 Gray and Cheriton use time-limited rights for cache consistency
 \cite{gray}. Spanner exposes clock uncertainty as an interval to
-applications \cite{corbett}. We ask a narrower question for a
-disconnected effect gate. Given a history of authenticated time
+applications \cite{corbett}. The question for a disconnected
+effect gate is narrower: given a history of authenticated time
 intervals and a bound on the clock rate, how late could this effect
 possibly occur?
 
-Use a trusted monotone local clock $m(t)$ with rate between
-$1-\rho$ and $1+\rho$ in authoritative time, where $0\le\rho<1$.
+Let the tool carry a trusted monotone local clock $m(t)$ whose
+rate lies between $1-\rho$ and $1+\rho$ in authoritative time,
+where $0\le\rho<1$.
 An authenticated observation attaches $[a_i,b_i]$ to local
 reading $m_i$, within one clock instance. The observation
 need only assert that the real time of that reading lies in
@@ -57,14 +85,15 @@ times lie in
 \[
  G(d)=\left[\frac{d}{1+\rho},\frac{d}{1-\rho}\right].
 \]
-Starting with $I_0=[a_0,b_0]$, propagate and intersect at each
-authenticated observation:
+Starting from $I_0=[a_0,b_0]$, the filter propagates the
+interval forward and intersects it with each authenticated
+observation in turn:
 \[
  I_i=\bigl(I_{i-1}+G(m_i-m_{i-1})\bigr)\cap[a_i,b_i].
 \]
-Here $I+G$ is the set of pairwise sums. Stop at the first
-empty intersection. After the latest observation, propagate
-once more to the current reading to obtain $[L,U]$.
+Here $I+G$ is the set of pairwise sums. The filter stops at
+the first empty intersection. After the latest observation,
+one further propagation to the current reading gives $[L,U]$.
 
 \begin{theorem}
 For a feasible history, $[L,U]$ is exactly the interval of
@@ -87,6 +116,54 @@ latest possible commit time $U+D$, which is attainable under
 the model. An admission at or beyond the bound cannot guarantee
 that the actual commit is strictly before $e$.
 \end{proof}
+
+The propagated interval is exact, not an approximation: every
+authoritative time inside it is realised by some clock history
+the model allows, and no time outside it is. The admission test
+built on the interval is therefore the most permissive test
+that can still guarantee a commit before expiry, because it
+refuses exactly when the latest possible commit could reach or
+pass the expiry time. Figure~\ref{fig:interval} draws the
+filter and the test it supports.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[->] (0,0) -- (13.2,0) node[anchor=west] {authoritative time};
+  \draw[danger, dashed, thick] (11,0) -- (11,6.1);
+  \node[danger] at (11,6.38) {expiry $e$};
+  \fill[safeblue!55] (2.2,5.2) rectangle (5.2,5.8);
+  \draw[black!70] (2.2,5.2) rectangle (5.2,5.8);
+  \node[anchor=east] at (2.0,5.5) {$[a_0,b_0]$};
+  \fill[safeblue!18] (0.9,3.9) rectangle (6.7,4.5);
+  \draw[black!70, dashed] (0.9,3.9) rectangle (6.7,4.5);
+  \node[anchor=east] at (0.7,4.2) {propagated};
+  \fill[paperorange!55] (3.4,2.6) rectangle (6.1,3.2);
+  \draw[black!70] (3.4,2.6) rectangle (6.1,3.2);
+  \node[anchor=east] at (3.2,2.9) {$[a_1,b_1]$};
+  \fill[papergreen!35] (3.1,1.3) rectangle (6.5,1.9);
+  \draw[black!70] (3.1,1.3) rectangle (6.5,1.9);
+  \node[anchor=east] at (2.9,1.6) {$[L,U]$};
+  \draw[danger, very thick] (6.5,1.6) -- (8.9,1.6);
+  \fill[danger] (6.5,1.6) circle (2pt);
+  \node[danger, anchor=south] at (8.9,1.75) {latest commit $U+D$};
+  \draw[->, black!60] (3.7,5.2) -- (3.7,4.55);
+  \node[anchor=west] at (3.85,4.85) {\small propagate};
+  \draw[->, black!60] (4.7,3.9) -- (4.7,3.25);
+  \node[anchor=west] at (4.85,3.55) {\small intersect};
+  \draw[->, black!60] (4.7,2.6) -- (4.7,1.95);
+  \node[anchor=west] at (4.85,2.25) {\small propagate};
+\end{tikzpicture}
+\caption{The interval filter and the admission test. Each
+authenticated interval is propagated forward, widening by the
+elapsed-time bound, and intersected with the next attested
+interval. The final propagation gives the exact interval of
+possible authoritative times at the current reading, and
+admission is safe exactly when the latest possible commit, the
+upper end of that interval plus the commit allowance, still
+precedes the expiry.}
+\label{fig:interval}
+\end{figure}
 
 An upper duration bound alone still makes $U+D<e$ sufficient.
 Maximal permissiveness uses the stronger assumption that the
@@ -114,6 +191,14 @@ allowance and expiry at nine, the updated interval admits the
 request. The two observations use the same clock domain.
 
 \section{Inserting an attestation that arrives late}
+Attestations can arrive out of order: an attestation delivered
+late may describe a reading earlier than the latest one the
+gate has already processed, while the filter of Section 2
+consumes observations in reading order. This section rebuilds
+the same interval from two envelope functions, so that a late
+anchor can be tested for compatibility and inserted into an
+ordered index without rescanning the history.
+
 An inverse clock maps a local reading $x$ to authoritative time.
 Its secant slopes lie between $\lambda_-=1/(1+\rho)$ and
 $\lambda_+=1/(1-\rho)$. For an anchor $[a_i,b_i]$ at $m_i$,
@@ -132,9 +217,10 @@ define its propagated lower and upper functions as
 \]
 For a feasible set of anchors, the sharp interval at any reading
 is $[\max_i f_i(x),\min_i g_i(x)]$. A delayed anchor at $x$ is
-compatible exactly when its interval intersects this interval.
+compatible exactly when its interval intersects this interval
+(Figure~\ref{fig:envelope}).
 
-To prove the claim, every admissible inverse clock lies between
+Every admissible inverse clock lies between
 these functions. Each function satisfies the secant slope bounds.
 Finite maxima and minima preserve both slope inequalities, so the
 two envelopes are also inverse clocks within the model. At a known
@@ -145,9 +231,40 @@ reverse argument. Both endpoints are therefore attained. Convex
 combinations give every intermediate time and can absorb a compatible
 new anchor. An incompatible authenticated anchor makes the whole
 set infeasible. The gate must hold that clock instance closed until
-an authorized recovery establishes a new timing basis.
+an authorised recovery establishes a new timing basis.
 
-For an insertion or query, split the anchors into readings below
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \draw[->] (0,0) -- (10.4,0) node[anchor=west] {local reading $x$};
+  \draw[->] (0,0) -- (0,10.4) node[anchor=south] {authoritative time};
+  \fill[safeblue!12] (0.2,1.2) -- (2.2,2.6) -- (9.8,5.4) -- (9.8,8.6)
+    -- (5.6,6.9) -- (2.2,3.8) -- (0.2,4.9) -- cycle;
+  \draw[inkblue, thick] (0.2,1.2) -- (2.2,2.6) -- (9.8,5.4);
+  \draw[inkblue, thick] (0.2,4.9) -- (2.2,3.8) -- (5.6,6.9) -- (9.8,8.6);
+  \node[inkblue, anchor=west] at (9.85,5.1) {$\max_i f_i(x)$};
+  \node[inkblue, anchor=west] at (9.85,8.9) {$\min_i g_i(x)$};
+  \draw[safeblue, line width=3pt] (2.2,2.6) -- (2.2,3.8);
+  \node[anchor=east] at (2.05,3.2) {$[a_i,b_i]$ at $m_i$};
+  \draw[paperorange, line width=3pt] (5.6,6.05) -- (5.6,6.9);
+  \draw[papergreen, line width=3pt] (4.0,4.3) -- (4.0,5.1);
+  \node[papergreen!60!black, anchor=west] at (4.15,4.7)
+    {\small delayed anchor $\checkmark$};
+  \draw[danger, dashed, line width=2.5pt] (8.2,9.0) -- (8.2,9.8);
+  \node[danger, anchor=west] at (8.35,9.4)
+    {\small incompatible \textcolor{danger}{$\times$}};
+\end{tikzpicture}
+\caption{The two envelopes. Every admissible inverse clock
+lies in the shaded band between the lower envelope and the
+upper envelope, and both endpoints of the band are attained.
+A delayed anchor is therefore compatible exactly when its
+interval meets the band; an anchor that misses the band
+contradicts the anchors already held, and the gate stays
+closed.}
+\label{fig:envelope}
+\end{figure}
+
+An insertion or query splits the anchors into readings below
 and above $x$. For example, the lower value from the first part
 is $\lambda_-x+\max_{m_i\le x}(a_i-\lambda_-m_i)$.
 The upper value there uses $\lambda_+$ and a minimum. The second
@@ -173,6 +290,11 @@ Rescanning the chronological anchors after each arrival visits
 fixture. They do not measure clock or network performance.
 
 \section{Reproducible checks}
+Each construction was checked against an independent
+integer-time enumeration. This section reports the outcomes,
+including the decisions on which simpler rules disagree with
+the exact tests.
+
 The verifier enumerated 192 integer expiry, revocation, and clock-lag combinations. With expiry six, revocation at three, and lag two, the admissible stale ticks are three through seven, attaining the bound of five. An unbounded clock lag makes the model's bound vacuous.
 
 For the bounded-rate model, an independent integer-time
@@ -186,10 +308,15 @@ drift chosen to give integral gap endpoints. They do not
 measure the rate of failures of a physical clock.
 
 \section{Application and next test}
+This section applies the tests to an offline adapter that
+stages work while disconnected, and states what the finite
+model cannot certify about a physical deployment.
+
 An offline adapter can stage a write while disconnected and defer
-the irrevocable commit to a trusted sink. Check time at that sink
-with $D=0$ when the test and commit share a linearization point.
-Otherwise use an independently enforced upper duration bound.
+the irrevocable commit to a trusted sink. At that sink, time
+is checked with $D=0$ when the test and commit share a
+linearisation point; otherwise an independently enforced upper
+duration bound is used.
 For instance, a request admitted at time four with expiry five
 may still commit at time five. The expiry gate must cover queued
 effects as well as newly submitted ones. An observed epoch update
@@ -199,12 +326,12 @@ until the sink enforces its lease cutoff. Expiry limits when
 an effect may occur. Determining whether one already occurred
 requires terminal evidence.
 
-Bind observations to one trusted boot and clock domain. Refuse
-if suspension, reset, or uncertainty invalidates the rate
-contract. A physically deployed check would need to measure
-clock behavior across suspend and resume, inject delayed epoch
+Observations are bound to one trusted boot and clock domain,
+and the gate refuses if suspension, reset, or uncertainty
+invalidates the rate contract. A physically deployed check would need to measure
+clock behaviour across suspend and resume, inject delayed epoch
 updates, and test the actual sink's commit boundary. The
-finite model does not certify any host's timing behavior.
+finite model does not certify any host's timing behaviour.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 
