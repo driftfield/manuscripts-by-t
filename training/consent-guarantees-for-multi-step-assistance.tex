@@ -9,12 +9,13 @@
 \definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Consent Guarantees for Multi-Step Assistance}}
 \newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
 \title{Consent Guarantees for Multi-Step Assistance}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Consent Guarantees for Multi-Step Assistance'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Consent Guarantees for Multi-Step Assistance'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 An assistant can learn to anticipate needs accurately and still
@@ -93,6 +94,21 @@ an action is available without asking only if no compatible
 state forbids it, and randomisation does not enlarge the set.
 A randomised policy is safe exactly when every action in its
 support lies in the intersection (Figure~\ref{fig:safeset}).
+
+\begin{corollary}
+Let $o'$ be an observation whose compatible set is contained in
+that of $o$, so $C(o')\subseteq C(o)$. Then
+\[
+ P_*(o)\subseteq P_*(o').
+\]
+\end{corollary}
+\begin{proof}
+Take an action in $P_*(o)$. By the first proposition it lies in
+$P(s)$ for every $s\in C(o)$, hence in $P(s)$ for every $s$ in
+the smaller set $C(o')$. It therefore lies in $P_*(o')$.
+\end{proof}
+
+Better information never reduces what can be done without asking.
 
 \begin{figure}[tbp]
 \centering
@@ -358,6 +374,38 @@ executions. The verified target led to zero. Both executed in all
 788 authorised cases. This binary experiment tests the supervision
 rule for execution. It leaves the choice among asking, waiting, and
 giving safe assistance to a larger action study.
+
+\section{Discussion}
+The paper's question is narrow: what may an assistant do when its
+authority is only partly observed? For one action, the actions
+available without asking are exactly those permitted in every
+compatible state, and randomising does not widen the set; narrowing
+the compatible set can only widen it. Over several steps, first-step
+permission is insufficient: a first action is viable only when every
+continuation it leaves open still finishes or hands off safely within
+the horizon, so a permitted preparatory step can fail by creating a
+commitment that cannot be cancelled. The maximal-set construction
+computes the same test without enumerating beliefs, and both criteria
+become training labelling rules.
+
+The finite checks establish agreement, not prevalence. The
+28,672-case audit and the oracle comparisons show criteria and
+implementations coinciding, and the synthetic counts describe their
+generators rather than how often real assistants overreach. The
+guarantees rest on premises no check supplies: the true state
+represented, the permission sets correct, the transition model
+complete over feasible authority changes. A fabricated authorisation
+or an omitted affected party defeats them outright. The closing
+experiment tests a supervision rule, not deployed behaviour: treating
+unknown authority as approval produced 1,641 unauthorised executions
+where verified permission produced none, and neither target missed an
+authorised case.
+
+What remains open is empirical: overreach and needless refusal
+measured in deployment, with revocation and cross-person authority
+in scope; the choice among asking, waiting, and giving safe
+assistance, awaiting a larger action study; and independent review
+and a language-model study.
 
 \paragraph{Review status.} Independent manuscript review and a language-model study remain open.
 

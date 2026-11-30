@@ -15,7 +15,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Sequential Harm Audits Under Selective Reporting'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Sequential Harm Audits Under Selective Reporting'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 Incident reports about an agent intervention may arrive more often
 when the intervention causes harm, so a sequential test that trusts
@@ -634,6 +634,35 @@ prospective test should compare alarm timing, missed harms, and
 review cost while preserving an independently observed denominator.
 Unverified case identities, delayed outcome adjudication, and
 selection that shifts after an alarm require additional controls.
+
+\section{Discussion}
+The question is how an operator can act on reports when reporting
+is selective: harmful cases may reach the audit more readily than
+clean ones, so the stream overstates harm by an unobserved amount.
+Its answer is to cap that distortion rather than estimate it. A
+bound on the ratio of reporting probabilities yields a bound on
+the harm probability among admitted cases, and the bound is sharp,
+admitting no smaller adjustment. Betting against it gives a test
+with false-alarm control at all times, under adaptive case
+histories. Pooling the reports with independent audit draws lowers
+the ratio bound; a positive audit share keeps it finite, however
+biased spontaneous reporting is. Counting all cases makes omissions
+evidence, reduces factor validity under route labels to a finite
+check, and allows a factor log optimal against a specified
+alternative. Calibration can supply the cap, adding its coverage
+error to the false-alarm allowance, though a pooled calibration
+can fail under predictable context shifts.
+
+The checks are exact calculations on declared fixtures, not
+measurements of a live service; one fixture breaks the assumed
+cap and loses the guarantee. Reports alone cannot settle the
+question: a world at the reference rate and one above it generate
+identical report streams, and no report-based test separates them.
+Open questions are prospective: a shadow deployment comparing
+alarm timing, missed harms and review cost, with controls for
+unverified identities, delayed adjudication and shifting reporting.
+An alarm identifies a pattern of outcomes; adjudicating a single
+case needs a separate route.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

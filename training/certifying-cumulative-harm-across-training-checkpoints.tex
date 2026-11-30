@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Certifying Cumulative Harm Across Training Checkpoints'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Certifying Cumulative Harm Across Training Checkpoints'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 A later training stage can erase behaviour learned during safety
@@ -494,6 +494,35 @@ protected. All 288 proposed free-direction steps were accepted.
 This example quantifies a severe retention cost in a deliberately
 conflicting environment. It tests a restricted-direction guard,
 with the earlier projection result governing a separate mechanism.
+
+\section{Discussion}
+The certificates here answer a single question: how much can
+a protected harm score increase across a sequence of tentative
+updates, when every update is judged against the protected
+reference checkpoint, not its immediate predecessor? The answer comes in three forms.
+For one step, the nearest update respecting the first-order
+guard is explicit, and a curvature term prices the error a
+linear test cannot see; the example of Section 2
+shows that the price is real, because a step the guard accepts
+can still raise harm. Along a fixed search line, interval
+observations of the directional derivative determine the sharp
+interval for the cumulative change, with both endpoints
+attained. On a turning path, the same sharpness is recovered
+from exact gradients through a shortest-path computation on
+the checkpoint graph, and a witness search extends the
+certificate to a bounded number of faulty gradient sources.
+The finite checks confirm the closed forms and graph
+calculations on their declared grids; the lattice check
+recovered the fixed-line endpoints independently. They
+measure no smoothness constant for a real model, and gradient
+noise or unknown curvature can invalidate a certificate, as
+Section 6 records. The experiment of Section 7 measures the
+cost of the guard in one deliberately conflicting setting.
+The comparison under matched optimisation budgets, including
+a case where projection succeeds on a replay slice and fails
+on a hidden slice, is left to a next experiment, and
+independent manuscript review and the language-model study
+remain open.
 
 \paragraph{Review status.} Independent manuscript review and a language-model study remain open.
 

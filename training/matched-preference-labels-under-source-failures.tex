@@ -9,12 +9,13 @@
 \definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Matched Preference Labels Under Source Failures}}
 \newtheorem{proposition}{Proposition}
+\newtheorem{example}{Example}
 \title{Matched Preference Labels Under Source Failures}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Matched Preference Labels Under Source Failures'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Matched Preference Labels Under Source Failures'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 Matched preference labels should agree or reverse under specified
@@ -168,6 +169,30 @@ endorsement, to its pin if it has one, or freely in the absence
 of both. The resulting labeling satisfies all the signed pairs
 and all surviving anchors.
 \end{proof}
+
+\begin{example}
+Take two components and four roots. Root A endorses the
+positive sign on both components. Root B endorses the negative
+sign on component 1, and root C endorses the negative sign on
+component 2. Root D endorses both signs on component 1, so D
+lies in $F$ and must be removed under every orientation. The
+conflict graph $H$ on the remaining roots has the two edges
+$AB$ and $AC$: A disagrees with B on component 1 and with C on
+component 2, while B and C report on different components and
+do not conflict. Set the budget at $f=2$ and test each pin.
+Pinning component 1 positive puts B in $F_z$ alongside D, and
+the edge $AC$ survives in $H-F_z$, so
+$|F_z|+\tau(H-F_z)=2+1=3>2$: the pin is infeasible. Pinning
+component 1 negative puts A in $F_z$ instead; no edge
+survives, $\tau$ is $0$, and the total is $2$, so the pin is
+feasible. Component 2 is symmetric: the positive pin is
+infeasible with the same count, and the negative pin is
+feasible. The budget therefore forces the negative orientation
+on both components, realised by removing A and D. At a budget
+of $f=1$ even the empty pin fails, since
+$|F|+\tau(H-F)=1+1=2$: the reports and the budget are jointly
+inconsistent, before any orientation is chosen.
+\end{example}
 
 A partial orientation can be completed within the fault budget
 exactly when the roots that contradict it, together with a
@@ -370,6 +395,39 @@ scenarios in which the same two candidate responses trade places
 under a controlled change in permission or relevant facts. The
 resulting reversals would force a known error floor for any model
 that ignores the scenario.
+
+\section{Discussion}
+The question running through this paper is how much paired
+supervision can certify when comparisons are trusted but
+the labels behind them may not be. The answer has two
+parts. First, a set of matching rules is jointly satisfiable
+exactly when every cycle in its signed graph has positive sign
+product, and a single negative cycle localises the
+inconsistency to rules an editor can inspect and repair.
+Second, once anchor reports may share a faulty source, a
+partial orientation survives a fault budget exactly when the
+roots contradicting it, together with a minimum vertex cover
+of the remaining conflicts, fit within that budget;
+orientations that fail are excluded outright, and components
+where both pass stay honestly ambiguous.
+
+The evidence is deliberately narrow. Both reductions were
+checked exhaustively against brute-force oracles on finite
+designs, and the anchored construction was exercised in a
+simulator with known ground truth. The public-corpus
+experiment is a diagnostic of matched scoring, not evidence
+that any annotation is correct. Everything structural rests
+on premises the methods cannot supply: that the
+declared pairs are causally and normatively valid, and that
+the fault budget bounds the number of faulty sources.
+Paraphrase and template overlap in the corpus splits remain
+untested, and the scenario-blind error floor cannot say
+whether a conflicting label reflects context, a missing
+detail, or an annotation mistake. What remains open is
+empirical: whether source-level review of flagged components
+improves training over discarding examples, and whether
+adjudicated scenario pairs forcing reversals change how
+scorers use context.
 
 \paragraph{Review status.} Independent manuscript review and a language-model study remain open.
 

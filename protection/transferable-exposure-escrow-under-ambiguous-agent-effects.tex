@@ -10,12 +10,13 @@
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Transferable Exposure Escrow Under Ambiguous Agent Effects}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
+\newtheorem{example}{Example}
 \title{Transferable Exposure Escrow Under Ambiguous Agent Effects}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Transferable Exposure Escrow Under Ambiguous Agent Effects'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Transferable Exposure Escrow Under Ambiguous Agent Effects'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 When a disconnected agent receives no receipt, its effect or rights
 transfer may already have succeeded. A single conservation invariant
@@ -433,6 +434,33 @@ the delayed ticket and commits two more units. With cap three,
 that yields a physical violation even though each shard observes
 enough free rights locally.
 
+\begin{example}
+The smallest case with both protocols active makes the
+interleaving space small enough to list in full. Take the cap
+$B=2$, split as one free unit at each of two shards. Shard~1
+owns a single effect request with upper charge $r=1$ whose true
+charge on commitment is $a=1$; a fence settles it with charge
+zero, as in Section 2. A single ticket moves one unit from
+shard~2 to shard~1. The effect side then has three steps in
+fixed order: admission, then commitment or a fence, then
+settlement. The transfer side has two steps if the ticket is
+accepted (creation, acceptance) and three if it is rejected
+(creation, rejection, reclaim). Neither guard can block.
+Admission needs the free unit shard~1 starts with and creation
+needs the free unit shard~2 starts with; no step takes free
+rights from the other shard, and each debit happens once. Every
+ordering of the two step sequences that respects each side's
+internal order is therefore executable. Counting by outcome
+branch, commitment with acceptance gives $\binom{5}{3}=10$
+interleavings, commitment with rejection gives
+$\binom{6}{3}=20$, and the two fence branches give $10$ and
+$20$ again: $60$ complete executions in all. These executions
+visit $30$ distinct states through $49$ transitions. At every
+one of the $30$ states, $F+R+C+T=2$ and $X\le R+C$, and $X$
+reaches at most $1$. The invariant of the theorem holds
+throughout the small case, and no reachable state violates it.
+\end{example}
+
 \section{Retrying effects across separate durable stores}
 The local experiment used one SQLite database for the escrow
 ledger and another for effect outcomes. An effect is a committed
@@ -482,6 +510,35 @@ bypasses the enforcement point invalidates the bound. This
 interleaving model and the local transaction experiment establish
 different parts of the protocol. A deployed network still needs an
 enforced upper charge and matching receipts from the real sink.
+
+\section{Discussion}
+The question running through the paper is how an agent can keep
+a cap on physical exposure when the messages that settle
+what it has done are delayed or lost. A missing acknowledgement
+is ambiguous: the effect either never happened or happened with
+the reply lost. The protocol answers by
+refusing to treat silence as information. Every unresolved effect
+or transfer stays backed until a durable outcome settles it: a
+commit record or a fence. The four ledger totals account for the
+cap at every moment, with actual exposure inside the
+reserved and settled parts. The same refusal drives recovery:
+once the old generation is closed, reissue is the gap
+between the cap and the largest old exposure the evidence
+allows. Where unresolved requests compete for exclusive keys, a
+matching bound and its price certificate sharpen that gap.
+
+The finite checks support the accounting rule inside small
+models and no further. The interleaving exploration found no cap
+violation in the backed protocol's 2,592 states, while
+every mutant reached exposure five under a cap of three. The
+two-store experiment showed the failure: the ledger
+still balanced while the sink held eight units against a cap of
+five. Neither check supplies what deployment needs: enforcement
+of the charge at the real sink, a reissue register that survives
+rollback, and a complete authorisation inventory. The protocol
+buys safety with availability, since rights stay stranded for
+the length of a partition, and how much capacity that strands in
+a system remains unmeasured.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

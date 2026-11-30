@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Minimax Audit Allocation for Paired Forecast Evaluation'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Minimax Audit Allocation for Paired Forecast Evaluation'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 If a training policy can influence which predictions are checked, it
@@ -470,6 +470,36 @@ over separate 400-case panels were 0.253414 and 0.252453.
 The weighting reduced the observed bias and did not eliminate it.
 Finite-sample minimisation across different report-specific audit
 sets still favours some optimistic fits.
+
+\section{Discussion}
+Scoring unchecked cases as zero pays for confidence rather than
+accuracy: a policy that can steer which predictions are audited
+profits by reporting certainty where checks are unlikely.
+Weighting each audited case by the inverse of its audit
+probability removes the profit: the weighted score restores the
+ordinary loss in expectation and is minimised uniquely by
+the true probability. What remains is where to spend that
+budget when comparing an original forecast with a correction.
+Under an expected budget, the minimax design builds each
+stratum's baseline from its outcome-probability interval and
+allocates by a clipped square-root rule, minimising the
+worst-case variance auditing adds; the paired score stays
+unbiased even when the intervals are wrong, since they govern
+only the variance claim. Under a hard slot limit,
+an exact greedy integer allocation gives the smallest
+worst-case design variance, and no randomised allocation
+improves on it. When outcome counts are coupled across strata,
+randomising the allocation can beat every fixed one, though the
+gain depends on the joint scenario family. The finite check
+verifies the 243 scoring identities by enumeration, and the
+grading experiment shows the weighting reducing, not
+eliminating, the optimistic bias of fitted reports. Everything
+assumes forecasts fixed before outcomes are seen and audit
+probabilities positive and known; comparisons where forecasts
+adapt to audit results fall outside it, and no weighting
+repairs a group audits never reach. A prospective experiment
+measuring calibration and the ease of filing genuine corrections
+remains to be run, as does independent review.
 
 \paragraph{Review status.} Independent manuscript review and a language-model study remain open.
 

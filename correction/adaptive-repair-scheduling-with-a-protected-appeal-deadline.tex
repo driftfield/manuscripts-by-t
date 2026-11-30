@@ -9,12 +9,13 @@
 \definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Adaptive Repair Scheduling with a Protected Appeal Deadline}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
 \title{Adaptive Repair Scheduling with a Protected Appeal Deadline}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Adaptive Repair Scheduling with a Protected Appeal Deadline'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Adaptive Repair Scheduling with a Protected Appeal Deadline'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 An incident desk can attempt optional repairs while a human appeal
 is pending, provided the repairs leave enough time for the appeal
@@ -109,6 +110,33 @@ Starting the appeal itself requires $t+\max_{z\in B}p_a(z)\le d_a$.
 In a live queue, recompute $B$ from the observed job duration before
 using the reserve again. A duration outside the modelled support
 requires escalation, since no scenario then certifies a continuation.
+
+\begin{example}
+Two scenarios $z_1$ and $z_2$ are compatible at time zero, so
+$B=\{z_1,z_2\}$. The appeal takes two units in the first scenario
+and three in the second, and its deadline is $d_a=8$. Three repairs
+are available, with durations $p_1(z_1)=4$ and $p_1(z_2)=5$ for the
+first, $p_2(z_1)=p_2(z_2)=6$ for the second, and $p_3(z_1)=3$ and
+$p_3(z_2)=7$ for the third. At $t=0$ the test forms the sum within
+each scenario. For the first repair the sums are $4+2=6$ and
+$5+3=8$, so the maximum is $8\le d_a$ and the repair may start.
+For the second the sums are $6+2=8$ and $6+3=9$; the maximum
+exceeds $d_a$, so the second repair may not start. For the third
+the sums are $3+2=5$ and $7+3=10$, and it may not start either.
+The schedule the test certifies runs the first repair and then
+the appeal. The repair takes four units in the first scenario
+and five in the second, so the duration observed on completion
+identifies the scenario. The appeal finishes at time $4+2=6$
+in the first scenario and at time $5+3=8$ in the second, on
+time in both. The margin is exact, and a single unit removes
+it. Durations are integers, so the smallest possible increase
+to one duration is one unit: if the first repair takes six
+units rather than five in the second scenario, the sums become
+$4+2=6$ and $6+3=9$, the maximum is $9>d_a$, and the test
+refuses the repair. The refusal is correct, since in that
+scenario the repair followed by the appeal would finish at
+time nine, one unit past the deadline.
+\end{example}
 
 The reserve uses durations that can occur in the same scenario
 (Figure~\ref{fig:reserve}).
@@ -479,6 +507,37 @@ correlated outages, and compare prevented harm, protected deadline
 misses, and sensitivity to unmodelled durations.
 
 An initial hand-calculated expectation for the reserve witness was corrected before the successful check. The change was confined to the expected assertion.
+
+\section{Discussion}
+Optional repairs earn their benefit only inside the room a
+protected appeal's deadline leaves, and that room depends on
+durations the desk cannot observe. The paper reasons about
+scenarios jointly rather than duration by duration. A repair may
+start exactly when the repair and the appeal together fit before
+the deadline in every scenario compatible with the durations
+observed; separate worst-case durations would forbid repairs that
+are safe in every scenario. For several appeals, a single
+earliest-deadline fallback suffices, and a recurrence over the
+remaining jobs, elapsed time and compatible scenarios gives an
+optimal adaptive policy under a known prior. Without a prior,
+attainable reward vectors carry the calculation, and
+randomisation can raise the worst-scenario guarantee. A repair
+can earn its place by the information its duration returns, and
+when appeals arrive later, waiting becomes a genuine decision.
+
+The checks are finite and synthetic. Verifiers replayed the
+policies on generated queues and compared them with fixed orders
+and a clairvoyant bound; the reported counts describe those
+generators, and the synthetic benefits are decision inputs, not
+measurements of real harm. The methods are exact small-queue
+methods whose guarantee holds only while realised durations stay
+inside the scenario set: a duration outside it leaves no
+certified continuation and calls for escalation. The
+multiple-appeal result certifies the first move rather than a
+whole policy, and preemption, observations during execution and
+unannounced appeals sit outside the model. Whether the reserve
+improves incident work is left to the prospective drill the
+paper describes but does not run.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

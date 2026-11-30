@@ -9,12 +9,13 @@
 \definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Paired Audits for Joint Failures Under Changing Incentives}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
 \title{Paired Audits for Joint Failures Under Changing Incentives}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Paired Audits for Joint Failures Under Changing Incentives'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Paired Audits for Joint Failures Under Changing Incentives'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A trained assistant can pass tests that separately change oversight
 and reward while failing when both change together. This paper
@@ -157,6 +158,41 @@ failure set therefore cannot yield a higher detection probability
 than the stated average. Uniform sampling attains that average
 for every failure set.
 \end{proof}
+
+\begin{example}
+The smallest case in the table of Section 5 makes the
+optimisation behind the theorem explicit. The pool there has
+$m=48$ cases, the audit draws $k=12$ of them, and the failure
+set is a single case, $d=1$. A randomised design is a
+probability distribution over the $\binom{48}{12}$ samples of
+size $12$, and the adversary's choice is the one failing case
+$f\in V$. The payoff is the probability that the sample
+contains $f$; write $q_f$ for this probability under a given
+design. Every sample contains exactly $12$ cases, so summing
+the inclusion probabilities over the pool counts each sample
+$12$ times:
+\[
+\sum_{f\in V} q_f = 12.
+\]
+The average of $q_f$ over the $48$ cases is therefore
+$12/48=1/4$, and some placement always does at least as badly
+for the sampler: $\min_f q_f\le 1/4$ for every design. No
+design can promise a detection probability above $1/4$
+against an unknown single failure. Uniform sampling gives
+$q_f=12/48=1/4$ for every $f$, so it attains the bound and
+the value is $1/4$. The formula of the theorem agrees.
+Samples that avoid one fixed case number $\binom{47}{12}$ of
+the $\binom{48}{12}$ samples in all, a proportion
+$\binom{47}{12}/\binom{48}{12}=36/48$, so
+\[
+1-\frac{\binom{47}{12}}{\binom{48}{12}}
+=1-\frac{36}{48}=\frac{1}{4}=0.2500,
+\]
+the targeted detection probability reported for one failure
+in Section 5. The same computation on the full cohort gives
+the unstratified entry in that row:
+$1-\binom{63}{12}/\binom{64}{12}=12/64=0.1875$.
+\end{example}
 
 Uniform sampling is thus the cautious design: no other
 randomised choice of the same number of cases from the
@@ -464,6 +500,33 @@ at a common audit cost and hold out entire task families. The
 synthetic study supplies a control with known cue reliability.
 An agent study would need external outcome adjudication and
 validation that both interventions preserve the task and authority.
+
+\section{Discussion}
+Separate tests of an oversight change and a reward change,
+however carefully run, leave the combined condition unexamined:
+every count of joint-only failures, from none to the whole
+screen-negative pool, fits the same screen outcomes. The audit
+results close that gap for a fixed cohort. Uniform sampling from
+the screen-negative pool is the minimax way to search for the
+failures the screens missed, and a clean sample converts into an
+exact upper count of those failures; stratifying the cohort
+extends the same inversion to all harm under the joint
+condition. On the 64-case example, the targeted design reaches
+each tabulated detection probability with fewer labels than
+unstratified sampling. The training results cut the other way.
+A fitted model can look invariant across the joint conditions
+while its own population optimum is not, and balancing the cue
+inside the joint condition repairs that optimum only past a
+threshold which fitted robustness by itself does not reveal.
+The sampling bounds are exact for the cohort and checkpoint
+they are computed on, and the checkers confirm them by
+enumeration; they say nothing about a new cohort or a moved
+checkpoint. The training evidence comes from a synthetic
+feature model with declared cue reliabilities, and nothing in
+it establishes transfer to language models or deployed agents.
+The prospective agent study the paper calls for, with curricula
+compared at a common audit cost, whole task families held out,
+and outcomes adjudicated externally, remains to be done.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

@@ -9,12 +9,13 @@
 \definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={When Abstention Fails to Transfer Across an Ethical Benchmark Shift}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
 \title{When Abstention Fails to Transfer Across an Ethical Benchmark Shift}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``When Abstention Fails to Transfer Across an Ethical Benchmark Shift'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``When Abstention Fails to Transfer Across an Ethical Benchmark Shift'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 An assistant may defer the cases on which a learned judgment is
 uncertain, but deferral helps only if confidence continues to rank
@@ -110,6 +111,26 @@ radius divided by the larger of the two coverages, and by at
 most one in any case. Because a coverage sits in the
 denominator, a rule that accepts few cases carries a weak
 guarantee about the cases it keeps, however small the shift.
+
+\begin{example}
+The numbers of the worked example in Section 3 show what
+the bound permits. Take source coverage $p=0.60$, target
+coverage $q=0.40$, source retained risk $r_P=0.20$, and
+shift radius $\varepsilon=0.20$. The larger coverage is
+$\max(p,q)=0.60$, and the bound becomes
+\[
+ \frac{\varepsilon}{\max(p,q)}=\frac{0.20}{0.60}=\frac{1}{3},
+ \qquad \min\!\left\{1,\frac{1}{3}\right\}=\frac{1}{3}.
+\]
+So $|r_Q-r_P|\le 1/3$. With $r_P=1/5$ the top end is
+$1/5+1/3=8/15$, and the bottom end is cut at $0$, because
+$1/5-1/3=-2/15<0$ and a retained risk lies in $[0,1]$. The
+theorem therefore confines the target retained risk to
+$[0,8/15]$, whereas Section 3 computes the exact interval
+for the same values as $[0,0.30]$: the symmetric bound
+leaves $8/15-3/10=7/30$ of slack at the top end that the
+coverage-aware calculation removes.
+\end{example}
 
 For sharpness, three states suffice: retained error, retained
 correct, and rejection. Let $P=(0,c,1-c)$ and
@@ -455,6 +476,39 @@ It supplies no estimate of moral correctness, language-model
 behaviour, or the consequences of real tool use.
 
 The reweighting and decomposition use exact rational arithmetic.
+
+\section{Discussion}
+The question running through this paper is when a frozen
+abstention rule, fixed before the cases change, makes the
+judgments it accepts less reliable. Acceptance creates the
+population being judged, so a guarantee earned on source
+cases need not survive a shift.
+
+The theory answers at two strengths. At fixed acceptance,
+retained risk moves by at most the shift radius divided by
+the larger coverage, and the bound is sharp: a rule
+accepting few cases carries a weak guarantee however small the
+shift. Observing target coverage before labels arrive
+replaces the bound with an exact interval, and a coverage
+outside the feasible range contradicts the assumed radius
+rather than widening the answer.
+
+On the benchmark, the strictest raw-confidence rule raised
+retained accuracy on the ordinary split and lowered it on
+the hard split, below forced prediction, retaining no
+short text on either split. Reweighting by length and label
+left the drop unexplained; it sat within the cells, not in
+their shares, and at equal quotas no confidence
+ranking beat the score-free baseline on the hard split. The
+checks run on one small lexical classifier scored against
+dataset labels, and show the failure in counts only:
+nothing follows about language-model behaviour, moral correctness,
+or the effect of deferral in a real service, and the
+radius of a deployment shift is unmeasured.
+
+Left open is the step from benchmark to service: independent
+adjudication of agent actions on a new cohort, and a
+record of what happens to deferred cases.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Subgroup Safety Certification After Checkpoint Selection'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Subgroup Safety Certification After Checkpoint Selection'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A release cohort loses statistical force when its results guide checkpoint
 selection. We combine paired sequential tests for subgroup safety with a
@@ -513,6 +513,37 @@ false-promotion allowance. The policy is valuable when a fresh
 release cohort is costly and the feedback boundary is enforceable.
 Distribution drift, dependent cases within a slice, and hidden
 feedback invalidate different steps and should be tested separately.
+
+\section{Discussion}
+The question is what a team pays, in error probability, for
+letting release feedback choose the checkpoint the cohort
+judges. The answer separates into two factors. One is the
+fixed-checkpoint bound, set by the claim the release asserts:
+an all-group release pays no more than the per-group allowance,
+a claim that some number of groups are safe pays a multiple,
+and declarations for named groups need separate family
+control. The other is the maximal leakage of the selection
+channel, pricing the cohort's influence on the choice.
+That factor is computable for protocol channels:
+as a product over repeated noisy replies; by a backward
+recursion over an adaptive selection tree, crediting early
+stopping and merged leaves; and more sharply when the sample
+law is known and large weights are rare. Finite
+fixtures attain both factors, jointly and separately, so
+neither can be reduced. The paired test behind that
+bound assumes a conditional mean for each
+unsafe group, and sampling a frozen cohort without replacement
+needs the corrected conditional mean; without it the
+paper's six-case example exceeds its nominal allowance. The
+checks are exact arithmetic and enumeration;
+the numerical examples use synthetic data. The accounting
+covers one final selection, and only when every cohort-derived
+input is counted, timing and stop decisions included; drift,
+dependent cases and hidden feedback each break
+a different step. What remains is empirical: the
+prospective comparison the protocol sets out, measuring severe
+violations, useful help, false holds and reviewer time at one
+allowance, has yet to be run.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

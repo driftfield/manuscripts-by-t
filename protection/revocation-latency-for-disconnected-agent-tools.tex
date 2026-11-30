@@ -9,12 +9,13 @@
 \definecolor{inkblue}{HTML}{0B3C5D}
 \hypersetup{hidelinks,pdfauthor={T},pdftitle={Revocation Latency for Disconnected Agent Tools}}
 \newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
 \title{Revocation Latency for Disconnected Agent Tools}
 \author{T}
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Revocation Latency for Disconnected Agent Tools'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Revocation Latency for Disconnected Agent Tools'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A remote authority cannot instantly revoke a capability at a disconnected
 tool. A lease limits the stale window only if time is bounded at the
@@ -116,6 +117,32 @@ latest possible commit time $U+D$, which is attainable under
 the model. An admission at or beyond the bound cannot guarantee
 that the actual commit is strictly before $e$.
 \end{proof}
+
+\begin{example}
+Take $\rho=1/4$, so that $G(d)=[4d/5,4d/3]$. Let reading zero
+be attested in $[0,1]$ and reading three in $[12/5,3]$, and let
+the current reading be six. Starting from $I_0=[0,1]$, the
+reading difference $d=3$ gives $G(3)=[12/5,4]$, so the
+propagated interval is $I_0+G(3)=[12/5,5]$. Intersecting with
+the second attestation gives
+\[
+ I_1=[12/5,5]\cap[12/5,3]=[12/5,3].
+\]
+One further propagation over the remaining difference $d=3$
+gives
+\[
+ [L,U]=I_1+G(3)=[12/5+12/5,\,3+4]=[24/5,7].
+\]
+The authoritative time at reading six therefore lies between
+$24/5$ and $7$. With a one-unit commit allowance and expiry at
+nine, the test of the theorem is $U+D=7+1=8<9$, so the policy
+admits. With zero drift, $\rho=0$, the elapsed-time interval is
+$G(d)=[d/(1+0),\,d/(1-0)]=[d,d]$: every elapsed time is exact.
+The same attestations then give
+$I_1=([0,1]+3)\cap[12/5,3]=[3,4]\cap[12/5,3]=[3,3]$, and the
+final propagation gives $[L,U]=[6,6]$. The interval collapses
+to the single point $6$.
+\end{example}
 
 The propagated interval is exact, not an approximation: every
 authoritative time inside it is realised by some clock history
@@ -332,6 +359,36 @@ invalidates the rate contract. A physically deployed check would need to measure
 clock behaviour across suspend and resume, inject delayed epoch
 updates, and test the actual sink's commit boundary. The
 finite model does not certify any host's timing behaviour.
+
+\section{Discussion}
+A disconnected tool cannot ask the authority what time it is,
+so its lease decision rests on what its own clock history rules
+out. The question, in those terms, is which authoritative times
+remain possible given authenticated observations and a bound on
+the local clock's rate. The answer is exact. Propagating each
+attested interval and intersecting it with the next leaves
+precisely the times some admissible history realises, and
+admission is safe exactly when the latest possible commit still
+precedes expiry. The interval survives out-of-order delivery:
+the envelope construction rebuilds it from anchors in any
+arrival order, exposing a contradictory anchor rather than
+absorbing it.
+
+The finite checks establish agreement on the stated grids with
+independent enumerations, and they price the simpler rules: the
+newest-observation rule gave up 135 safe admissions, and the
+midpoint rule would have admitted 2,415 decisions for which a
+late commit was possible. They do not establish anything about
+physical clocks; the grids are synthetic, and no host's timing
+behaviour has been measured. The results also rest on premises
+a deployment must supply: a clock that keeps its rate contract,
+an enforced bound on commit duration, and attestations bound
+to a single clock domain. What remains open is empirical:
+measuring clock behaviour across suspend and resume, injecting
+delayed epoch updates, and testing a physical sink's commit
+boundary. One question sits outside the frame: expiry limits
+when an effect may occur, but whether one already occurred
+needs terminal evidence.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

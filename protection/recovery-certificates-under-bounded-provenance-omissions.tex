@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Recovery Certificates Under Bounded Provenance Omissions'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Recovery Certificates Under Bounded Provenance Omissions'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 An operator restoring an agent needs to know whether an incomplete
 dependency log could hide a path from compromised state to the
@@ -458,6 +458,36 @@ receive taint. Unnecessary rebuilds, time to safe service, and
 residual taint are measured separately. If common infrastructure
 can hide several sources together, that shared failure belongs
 in the budget model before the certificate is used.
+
+\section{Discussion}
+The question is how much missing log evidence could conceal a
+path from compromised state to a restored artifact. The answer
+turns on sources, not records: a hidden path is possible
+exactly when some path fits the budget, in edges or in
+distinct sources. The two can diverge without bound, since a
+long chain recorded by one source pairs a large edge radius
+with source radius one: counting records can certify a
+robustness that a silent channel destroys. For acyclic
+graphs, an additive bound settles decisions cheaply; where it
+cannot, an exact search retaining only labels that can recur
+ties the work to the largest such label set, not to the
+number of sources. When a certificate fails, audits and
+rebuilds exclude every hidden path exactly when they meet
+every candidate path, though choosing the cheapest set is
+NP-hard even when no label recurs.
+
+The checks establish agreement, not real-world performance:
+enumeration confirmed both exact algorithms and the
+intervention test on seeded synthetic graphs, and the
+additive certificate settled the exact radius in 200 of 256
+harder instances; those counts describe the frozen generators
+and estimate nothing about real log failures. Every guarantee
+rests on a complete candidate graph, since a dependency
+missing from it is invisible to the analysis, and on a budget
+justified by outside evidence. What remains open is
+empirical: Section 7 states what a recovery drill should
+measure, yet no drill is reported, and finding a sufficient
+repair does not by itself minimise its cost.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Causal Benefit and Policy Risk Under Optional Assistance'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Causal Benefit and Policy Risk Under Optional Assistance'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 An assistance offer can help people who accept it while harming
 people who would decline. Under one-sided uptake we derive the
@@ -501,6 +501,35 @@ acts, and the policy should be trained to distinguish them.
 During a controlled evaluation of an accessibility assistant,
 opt-out friction and downstream outcomes should be logged
 separately. If receiving an offer itself changes distress, exclusion fails and the randomised effect of the offer remains the defensible estimand. Cross-user coordination can also violate noninterference. A follow-up should test a low-friction offer against a matched control and report both uptake and outcome contrasts. A negative offer effect would directly challenge the proposed deployment even with favourable outcomes among acceptors.
+
+\section{Discussion}
+The paper asks whether a successful voluntary offer licenses a
+wider policy: extending it to people who did not choose it. Its
+results answer that the trial identifies less than the policy
+needs. A randomised offer measures the effect on those whose
+uptake it changes, and the opening example gives the two effects
+opposite signs. Under one-sided uptake the gap is a single
+unknown, the treated outcome of the never-takers, and the sharp
+interval around it supports a decision rule mixing the mandatory
+regime with the better identified regime under caps on worst-case
+regret and loss. Weakening exclusion changes the object rather
+than closing the gap: with two offers and bounded direct effects,
+the benefit to newly induced takers is again a sharp interval,
+and its marginals determine a sharp region for the shares
+benefited and harmed, in which positive mean benefit can coexist
+with harm above a stated ceiling. The last construction spends
+an overall harm allowance across groups where it buys most
+protection against regret.
+
+The checks are exact but narrow: the verifiers compare closed
+forms with exhaustive enumeration on finite grids and small
+populations, confirming the algebra and its implementation, not
+sampling uncertainty. The bounds also rest on inputs no trial
+supplies: allowances for direct offer effects, harm bounds for
+the groups served, and separate authorisation for each regime.
+The open work is empirical: logging refusal and downstream
+outcomes separately, testing whether an offer itself changes
+outcomes, and reporting uptake and outcome contrasts together.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

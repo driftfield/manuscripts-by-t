@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Robust Consultation for Option-Preserving Assistance'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Robust Consultation for Option-Preserving Assistance'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
 Acting immediately can consume an option that a beneficiary would
@@ -507,6 +507,33 @@ ranged from 0.199 to 0.857 utility units. The evaluation depends
 on an available, reversible menu and the simulated accuracy
 and cost distribution. It supplies an empirical check on the
 decision rule in that environment.
+
+\section{Discussion}
+Asking is worth its price only under conditions this paper
+makes exact. In the two-stage model, preserving the menu and
+learning the beneficiary's state before acting strictly beats
+the best immediate action exactly when the cost of asking
+falls below the expected gain from matching the action to the
+state, and that gain is never negative. Once the preference
+and the reliability of a reply are both uncertain, the
+guarantee is a worst-case one: over a rectangle it is the
+largest of five values, and over an arbitrary finite scenario
+set it is read off the convex hull, where mixing immediate
+action with consultation can secure strictly more than either
+policy alone. Restraints on asking are priced in the same
+currency: a cap on the question rate scales what asking adds,
+and a hard quota over a finite batch matches the corresponding
+rate when the scenario sequence is fixed in advance, but costs
+more when each scenario may respond to the remaining quota.
+The exact-arithmetic checks confirm the formulas on their
+finite grids, and the trained threshold policy outperformed
+both always asking and never asking on synthetic episodes.
+They do not test the premises: that the costs are realistic,
+the menu genuinely reversible, reported preferences faithful,
+the reply channel's error independent of the state, and no
+stakeholder missing. Permission to use an option is also
+settled elsewhere; nothing here authorises an action.
+Independent review and a language-model study remain open.
 
 \paragraph{Review status.} Independent manuscript review and a language-model study remain open.
 

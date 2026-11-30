@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Minimum Revalidation Across Uncertain Dependency Histories'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Minimum Revalidation Across Uncertain Dependency Histories'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 Restoring an agent after a compromise requires checking which artifacts
 may have inherited suspect state. When incomplete logs admit several
@@ -420,6 +420,40 @@ and mutually exclusive edges, and measure unnecessary rebuilds
 and remaining reachable taint. Runtime isolation should be kept
 in place until the chosen reconstruction and the resumption
 authorisation are checked.
+
+\section{Discussion}
+The paper set out to answer when a recovery
+tool can replace several plausible dependency histories with
+their edge union. The answer is asymmetric. A set cutting
+the union cuts every admitted scenario, so the union
+never certifies an unsafe plan. The converse holds exactly
+when every union path contains the eligible vertices of a
+path from a single scenario; when it fails, the
+union can demand rebuilds no admitted history requires, at
+an optimum exceeding the scenario-wise optimum by an
+arbitrarily large factor. Where the union is not exact, the
+problem is NP-complete even with unit costs
+and one three-edge path per scenario, but a search
+branching on witness paths solves it exactly, and its
+answers need not be taken on trust: optimality can be
+certified by a proof object an independent checker
+validates, with rational prices and shared records as
+shortenings.
+
+The checks support the methods as stated: the witness
+search agreed with subset enumeration on all 192
+pairs, the inclusion condition matched reachability tests
+across 1,024 ordered pairs of graphs, and the checkers
+rejected fabricated edges, excessive prices and omitted
+branches. They do not establish that the admitted histories
+cover a real incident; that rests on provenance evidence
+outside the optimisation, and the fixture counts describe a
+fixed synthetic design, not operational rates. What the
+paper leaves open is the method in use: a
+prospective exercise blinding the solver to a known
+ground-truth log, injecting missing and exclusive
+edges, and measuring unnecessary rebuilds and remaining
+reachable taint.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

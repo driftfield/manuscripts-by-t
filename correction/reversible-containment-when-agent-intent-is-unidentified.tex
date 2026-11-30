@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Reversible Containment When Agent Intent Is Unidentified'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Reversible Containment When Agent Intent Is Unidentified'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 The same harmful action can come from a mistaken helper or from
 a hostile agent. This paper derives when a temporary hold with imperfect
@@ -412,6 +412,38 @@ count missed reviews according to the actual fallback. The
 model does not validate a hold that cannot be enforced or that
 blocks a critical response route. It also does not establish
 that the synthetic review error bounds hold in practice.
+
+\section{Discussion}
+The decision is taken before intent is known. The same
+evidence fits a mistaken helper and a continuing threat, and
+a rule using it alone trades false sanctions against missed
+containment one for one. The paper gives exact conditions
+for a hold to improve on that baseline. With both immediate
+actions authorised, the hold helps exactly when its
+worst-case losses, each measured against the loss of the
+corresponding immediate error, sum to less than one. When
+the terminal rule is chosen from the review transcript, the
+condition becomes a separation requirement: the two
+transcript laws must differ by more than the hold's
+normalised cost. When a protocol restricts what each
+transcript permits and release is the only immediate action,
+the threshold compares the share of threat-world harm the
+authorised review can prevent with the hold's own cost.
+Timeouts shrink the separation a review can supply; the
+fallback at a missed deadline belongs to the review's error
+contract.
+
+The checks are exact in the same way: closed forms compared
+with independent oracles by enumeration on declared rational
+grids, without sampling error, and they settle nothing
+empirical. The review error bounds are inputs, not
+measurements; the model identifies no intent and validates
+no hold that cannot be enforced. What remains open is
+practical: whether error bounds of the assumed form hold for
+real reviewers, judged on look-alike failures with
+independently adjudicated outcomes, and how to price a hold
+whose protective effect changes the loss model rather than
+adding evidence.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 

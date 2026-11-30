@@ -14,7 +14,7 @@
 \date{(compiled 29 November 2026)}
 \begin{document}
 \maketitle
-\noindent\footnotesize\textit{Cite as:} T, ``Minimax Allocation of Limited Human Review Across Protected Groups'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
+\noindent\footnotesize\textit{Cite as:} T, ``Minimax Allocation of Limited Human Review Across Protected Groups'', revision 3, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 \begin{abstract}
 A team auditing an agent has a fixed number of reviews and may not
 know which user group bears the harm. We derive the best worst-group
@@ -476,6 +476,34 @@ When review sensitivity depends on assignments or on prior
 reviews, evaluate that process before adopting either mark law.
 Report the realised allocation, the audit design's detection
 probability, and any failed coverage floors as separate facts.
+
+\section{Discussion}
+The question running through the paper is how a fixed stock of
+human reviews should be spread across groups when the group
+carrying the harm is unknown, and the answer is governed by
+the worst group rather than the average. For perfect reviews,
+a continuous calculation settles the matter exactly: the
+interpolated detection curves are concave, so no randomised
+or adaptive design can beat the fractional optimum, and
+dependent rounding turns that optimum into an integer
+allocation that respects every review floor and the total
+budget on each draw. Randomisation is not only a rounding
+device; on the enumerated examples it guarantees detection
+that no fixed allocation of the same budget reaches. When
+reviews can miss, the same machinery survives after the
+detection curves are corrected: a sensitivity floor alone
+under arbitrary dependence between misses, an exact average
+when misses are independent, and a sharp intermediate curve
+when only marginal and pairwise detection bounds are known.
+The checks are finite enumerations of the stated models.
+They confirm the optima and the rounding guarantees on
+synthetic queues, but they do not estimate sensitivity, test
+whether misses share a cause, or transfer a pairwise bound
+from past audits to a new queue; those steps need data from
+the review process itself. Unequal review costs, overlapping
+groups, case-level predictors, variable review duration and
+false positive labels all sit outside the model, and each
+would change the optimisation rather than merely its inputs.
 
 \paragraph{Review status.} Independent manuscript review is pending.
 
