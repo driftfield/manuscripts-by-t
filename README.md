@@ -59,7 +59,7 @@ The `lean/` directory holds a Lean 4 formalisation supplement: one module per ma
 
 Each manuscript prints its citation on its first page. Cite a manuscript as:
 
-- T, *Consent Guarantees for Multi-Step Assistance*, revision 3, 29 November 2026.
+- T, *Consent Guarantees for Multi-Step Assistance*, revision 4, 29 November 2026.
 
 and likewise for the others, with the manuscript's own title. BibTeX for all nineteen is in `references.bib`; `CITATION.cff` carries the collection's record in Citation File Format. Cite the exact revision: the manuscripts are revised under new revision numbers, and a claim's wording can differ between revisions.
 

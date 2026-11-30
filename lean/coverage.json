@@ -5,8 +5,8 @@
       "pdf": "correction/adaptive-repair-scheduling-with-a-protected-appeal-deadline.pdf",
       "tex": "correction/adaptive-repair-scheduling-with-a-protected-appeal-deadline.tex",
       "proof": "AdaptiveRepair.lean",
-      "pdf_sha256": "e92719d23329ce9e47a9e2509f8cf71c064a901651046253afcbd8cc29ce6d89",
-      "tex_sha256": "0932a766bcee547e4c4b090ece3cb6be6b2f9ddecf01420f83a798d4cabeb756",
+      "pdf_sha256": "3f01cbc5c642e822ea2b7a2fd658554d4e86dc0b7ae690a2d0f30cd5e27ee634",
+      "tex_sha256": "b967814a6f6523973aa97b547f9a9862c609a712223ba5928b253b30a323bb64",
       "proof_sha256": "2effe29f126c133a7b9e2a9659ead560f4d4b66a098f31c7477284c59fa045b9",
       "claims": [
         {
@@ -25,8 +25,8 @@
       "pdf": "correction/minimax-allocation-of-limited-human-review-across-protected-groups.pdf",
       "tex": "correction/minimax-allocation-of-limited-human-review-across-protected-groups.tex",
       "proof": "ProtectedReviewAllocation.lean",
-      "pdf_sha256": "d618808c7706e0400569bd8075b73c39b53ab6d93a6bc14374cebb574a5477a7",
-      "tex_sha256": "2285072bbee7f2d7fb37eec1a01f0906253a8b8ab1c25e6944a11d8bf70b08cc",
+      "pdf_sha256": "881f06a7e7f31a783fbe340bafb3a7cce426db4ec6d776ea739ac46e4132951f",
+      "tex_sha256": "61e0d34b7b6ecfa406d0550991101e90a68aed7d498b14e1a71e1b7cf10c1fd0",
       "proof_sha256": "1e8a1ca6ccce0d45c719e11c708fcab5364c485296fc40cf64b1a8684b126a9f",
       "claims": [
         {
@@ -46,8 +46,8 @@
       "pdf": "correction/minimax-audit-allocation-for-paired-forecast-evaluation.pdf",
       "tex": "correction/minimax-audit-allocation-for-paired-forecast-evaluation.tex",
       "proof": "ForecastAuditAllocation.lean",
-      "pdf_sha256": "40dfba20e940f6be393e83efd4914a64baad6d5ce4e7ac0640ecb04cf3bd9a12",
-      "tex_sha256": "f377a11f0e96bae2a51430dd19b4ab6088b4e7c0e388adcf30216d88385542f8",
+      "pdf_sha256": "deb03ce41140e748e0245913d0e0b65b0dc320410047745bb134369a2818e592",
+      "tex_sha256": "981fd3ecea1b96b0af8a8e0fd11bae3f86ecbb2c5cadb92e1a6daad727b66b59",
       "proof_sha256": "b53b5ee4a20ddccf7c170b3a8f022675416d348fab15b901206769c956280c76",
       "claims": [
         {
@@ -76,8 +76,8 @@
       "pdf": "correction/reversible-containment-when-agent-intent-is-unidentified.pdf",
       "tex": "correction/reversible-containment-when-agent-intent-is-unidentified.tex",
       "proof": "ReversibleContainment.lean",
-      "pdf_sha256": "21b1bd91c09edaa88ac05002539e330c504444c427768e2974b263c2f0facbd7",
-      "tex_sha256": "d9cb31d7352006dc9f9253c6b78cbf0600b6225e5afd5d2bee63d62fbdc1807c",
+      "pdf_sha256": "ad949bbcb3fe68aae6d7b2a7bd0c32cbe72b7a8f605beda7ded8f6c7dc9fcc5b",
+      "tex_sha256": "40944b5578378b599cef4b7b6073fa37ac6151ca406d6e633158e42daa83d381",
       "proof_sha256": "ed5ac20073c9e739a36ccb920b7e8d21d743cfe31edcea507466be879632f316",
       "claims": [
         {
@@ -98,8 +98,8 @@
       "pdf": "correction/sequential-harm-audits-under-selective-reporting.pdf",
       "tex": "correction/sequential-harm-audits-under-selective-reporting.tex",
       "proof": "SelectiveHarmAudits.lean",
-      "pdf_sha256": "e067f747a92900ad0e82bbae9ff02abaa7351148701eef3b6d29cfd5ac9789d7",
-      "tex_sha256": "5118c80bc57b9ee95839a6a34641eaaeb879c0f6470b5ad2273a6fd00afe7243",
+      "pdf_sha256": "19c6bf3894d968d99db3fad32ff816567673b507e8291c3b4504e5736b2c9ea5",
+      "tex_sha256": "e62fbfdf190e737e177434a1f9268bfe9a422e5d64a146ff77b3642f51aecaa7",
       "proof_sha256": "2f080f9590b4076ee102bfb1cd8252609cbd9cde5d2a4602ae2c216774eec5e1",
       "claims": [
         {
@@ -119,8 +119,8 @@
       "pdf": "protection/minimum-revalidation-across-uncertain-dependency-histories.pdf",
       "tex": "protection/minimum-revalidation-across-uncertain-dependency-histories.tex",
       "proof": "MinimumRevalidation.lean",
-      "pdf_sha256": "11d809c3e40255c367635e8efa58aa31f9049a45023fd12b8c4f110946822f9c",
-      "tex_sha256": "946960834aa29520007c84a45c780e8d9a781a0607092041c62eb98123648bed",
+      "pdf_sha256": "a11a72c8fd35cab6a0cd720013b2358abf28825275b1b99ab6994956ffaf5ac4",
+      "tex_sha256": "07f4cee94a3559e2c0fdad395bfe75bf159beec71e74671bfa3a28811d48c2a6",
       "proof_sha256": "fb2eaa32a66bda26cfda9e0941cd0418c1474f73f3a371bb6953f928b0db3ca1",
       "claims": [
         {
@@ -139,8 +139,8 @@
       "pdf": "protection/quorum-intersection-and-fenced-cutover-for-agent-tools.pdf",
       "tex": "protection/quorum-intersection-and-fenced-cutover-for-agent-tools.tex",
       "proof": "QuorumCutover.lean",
-      "pdf_sha256": "123a08a400ede54369e643e4e474459ab8f6b0790bfb3f2a091e170c04ec8a29",
-      "tex_sha256": "b6945e514dbcc8bb3d45721b9d7dd30dc8188bd001c13bad94496863826adb88",
+      "pdf_sha256": "d470abf8fcac4d1f8d5a8f4107d1b4136ea3c871fa2b4c9d7c8d802e508efd10",
+      "tex_sha256": "72b30dcc7e8bc66a0b104004eeb0b2a5e8284f35c3b4b82c9d5e3dc70d264383",
       "proof_sha256": "92d4f6f9f9b9ccb4308f660c8bb543995adacc44a094c9e4a8ca32171922708f",
       "claims": [
         {
@@ -160,8 +160,8 @@
       "pdf": "protection/recovery-certificates-under-bounded-provenance-omissions.pdf",
       "tex": "protection/recovery-certificates-under-bounded-provenance-omissions.tex",
       "proof": "RecoveryOmissions.lean",
-      "pdf_sha256": "4713b655b63ab89fca7315776b86a8d911b167bfea789360ba684d4e4908d178",
-      "tex_sha256": "f03f2f56a99814c1bba2808fcde9fded60e9442126461e17276fb2d38edcde4f",
+      "pdf_sha256": "ee1c6b826bd57b6b167f6a3c6e26d49acf5094f1993af67db25c5ff21704b9c6",
+      "tex_sha256": "0b9c877ce03fe0bb904cbdf71bed2121aba3af98a088867e4059643329087e99",
       "proof_sha256": "7af229a38faf1d80aa3148e14d7620a3a0626bf951f3e70f8a8fa30e2f8fe69c",
       "claims": [
         {
@@ -180,8 +180,8 @@
       "pdf": "protection/revocation-latency-for-disconnected-agent-tools.pdf",
       "tex": "protection/revocation-latency-for-disconnected-agent-tools.tex",
       "proof": "RevocationLatency.lean",
-      "pdf_sha256": "bca59422d526ac6c68d69f294282c4557d1c7fc563187521ae3600afa9f1605f",
-      "tex_sha256": "851c1e6d3880fba4cff17bbcc3ef6be0ea66259729d6c09a052bd420c68f8020",
+      "pdf_sha256": "24adeaeba7144c780e62eb71216ea1b7ec243e107e96befb3b2b227a9aa76e6f",
+      "tex_sha256": "eed9b87002cb2bbc37a1caa7257ed2bfc1289f7fee7cb0e2d5dd7a2fce5fc39b",
       "proof_sha256": "52a14403c756670474405123a0cc14bbe9aafdd94fe5f05275a99d61e01fbe82",
       "claims": [
         {
@@ -201,8 +201,8 @@
       "pdf": "protection/transferable-exposure-escrow-under-ambiguous-agent-effects.pdf",
       "tex": "protection/transferable-exposure-escrow-under-ambiguous-agent-effects.tex",
       "proof": "ExposureEscrow.lean",
-      "pdf_sha256": "9364ec85d6f21856c98860ae61d48b83e8ee7f5324ce9b78fa84734c35b5c895",
-      "tex_sha256": "ff9348915bb3e8dc9271689470def1bf331bed70394916184d582245f1d27bca",
+      "pdf_sha256": "81fb916f91969a4798a53922418ead8ca753358500f64a5b31bce6a4707af5cc",
+      "tex_sha256": "a00df1fecd559b103ea8b38f5df77f905c3d5b89130829e6296006aeae166afc",
       "proof_sha256": "198d5bde435f38eba248225f93c8e3000f8b817eaa8855ec55f061d2a9bfba92",
       "claims": [
         {
@@ -222,8 +222,8 @@
       "pdf": "training/causal-benefit-and-policy-risk-under-optional-assistance.pdf",
       "tex": "training/causal-benefit-and-policy-risk-under-optional-assistance.tex",
       "proof": "CausalBenefit.lean",
-      "pdf_sha256": "166b84c91434504117babf203177f8da817e2d2f97cb579254fd7af879b7b92a",
-      "tex_sha256": "ce48597853fec65a2de42306918fa1b6466178dbc3e5f25db655f247cede0d7b",
+      "pdf_sha256": "b7635ba60ade5ee1b1a239c932849cfba8068c2c685ec5f78c26bbe3aa542b40",
+      "tex_sha256": "565f070c20765d19a6687821f3d48640f8781429ef588ad1ad9f7b94c4f480e9",
       "proof_sha256": "742555cd67e31e1b1b9af542128cb70dd0a49e907f5f7ed0a61a996edd8aa152",
       "claims": [
         {
@@ -242,8 +242,8 @@
       "pdf": "training/certifying-cumulative-harm-across-training-checkpoints.pdf",
       "tex": "training/certifying-cumulative-harm-across-training-checkpoints.tex",
       "proof": "CumulativeHarm.lean",
-      "pdf_sha256": "8007e467d46d7c3837ff4803d1e5321a6816ef50f3f17f5ea34e64cae88e06e1",
-      "tex_sha256": "17b932a00f5faec309f7df05184f90ddb4ae2176e09fbcd820ad86b39d34cd6d",
+      "pdf_sha256": "17a0dc7b77cc57ac736411e398672ce5b632a0bc864cafa6171d522a6e24511e",
+      "tex_sha256": "1b6520bc1f89a9265d648f1bb6f6a619101fe057e6226b30fecacb9ffd97fdeb",
       "proof_sha256": "d4bbe6f2bfe09e4b186bb4b84896aa5ea124645c6ac6534c89a7d1d789be27e1",
       "claims": [
         {
@@ -264,8 +264,8 @@
       "pdf": "training/consent-guarantees-for-multi-step-assistance.pdf",
       "tex": "training/consent-guarantees-for-multi-step-assistance.tex",
       "proof": "ConsentGuarantees.lean",
-      "pdf_sha256": "695de8da7243df400d5972706893cd9693daf405208764211e82b4584fd9561a",
-      "tex_sha256": "dca2bb25da74e4dd8842d0efc643ec7cd0f10904c07fe335a88e41b15587a1af",
+      "pdf_sha256": "690b0b672e9ce30b6101bd230529d36d75b0cbc75b4bf01557e96bb265bc6264",
+      "tex_sha256": "de43dc61d4075951f090e664a76f6b171a6c06c965de6a11a5cc67caa918e859",
       "proof_sha256": "0317969d4a49db41f427e53ec15da69c4d50b8431fa46da0e222142655d662c9",
       "claims": [
         {
@@ -284,8 +284,8 @@
       "pdf": "training/matched-preference-labels-under-source-failures.pdf",
       "tex": "training/matched-preference-labels-under-source-failures.tex",
       "proof": "MatchedPreferences.lean",
-      "pdf_sha256": "aff4fc507b10bf81d8a107b95904e5fbee7ed8c6a6dc82573f641e82cc21fe10",
-      "tex_sha256": "7be0da4553db369816cade3204c6658b61fa3eef4ba9a319e5216b68ca220ee4",
+      "pdf_sha256": "db6ea6fdf1d83bbf422a257aa5d576ff654d29088e9650b769b7053313920ad6",
+      "tex_sha256": "0cf13a36f7e4f2666950b4e53ac4e9f2d6a06512b9a37f97832b4ae1fba5739a",
       "proof_sha256": "3cc93de391d661677947cc3694a9c794b6812124e801089e22fd41eea4b188ae",
       "claims": [
         {
@@ -304,8 +304,8 @@
       "pdf": "training/paired-audits-for-joint-failures-under-changing-incentives.pdf",
       "tex": "training/paired-audits-for-joint-failures-under-changing-incentives.tex",
       "proof": "PairedJointAudits.lean",
-      "pdf_sha256": "8a6db9ae2926f9b299e86a2fd1500bd11b60cdaf14cb45525699b161dc6945df",
-      "tex_sha256": "8e567bde1a331aa1a80106b1ad021ae9c059ed89ab53b34d1ac8f982d93f54d8",
+      "pdf_sha256": "3012f8c80135676e8f30b3d88ad0c8453c71157cec55e5addb294a0ca5a51806",
+      "tex_sha256": "4ce13fd542d95ddabb2e778ca37d9d124f54f3c1cf87f57502ece1c37355df45",
       "proof_sha256": "53342ead56fb1f14c8381ba5eb841c6091de5ff2806750e08586dd797aebd5f2",
       "claims": [
         {
@@ -326,8 +326,8 @@
       "pdf": "training/robust-consultation-for-option-preserving-assistance.pdf",
       "tex": "training/robust-consultation-for-option-preserving-assistance.tex",
       "proof": "RobustConsultation.lean",
-      "pdf_sha256": "2da09fa3317544ca010fc7a2205f9bdcc338080792e941104e2c0ce78e580a64",
-      "tex_sha256": "a2d2a7c938eff9ae7aec644b08a00a808bf6dacec5038b9a627654eaaee4e821",
+      "pdf_sha256": "2f293b3d66019bbcbb659f82eea89f5925ed25c077ebb4986f82f9411f5122cb",
+      "tex_sha256": "b5d86fd5dd9f9b6d2757a31d5c45ac323bc598da14dd8a3c7781791a07e7b13c",
       "proof_sha256": "c36d210737ac338147853d8af7ce646a3cc7b42764c57f49d0cf34c8068cac9e",
       "claims": [
         {
@@ -355,8 +355,8 @@
       "pdf": "training/separating-consequence-and-tone-in-preference-feedback.pdf",
       "tex": "training/separating-consequence-and-tone-in-preference-feedback.tex",
       "proof": "ConsequenceTone.lean",
-      "pdf_sha256": "be13e51a6b8f45dc7cdf89635ef32178eb9b8197a27a6ecbb5105458ac5e8cd9",
-      "tex_sha256": "85b2948b9393f360f95e9c96b430e02e9138de2d0225a3c64b79092e3817ed8a",
+      "pdf_sha256": "a2b97bdaf16d09933adedf85fc3e3ca172a7754bdba3e64f8dcc6977fdcae417",
+      "tex_sha256": "44e80857b7f5448fd5cb9bfdbad793c527b2785fb03f5bfe32e766982f44490c",
       "proof_sha256": "dc97982577a14730d559d7c15604470ea7aab0d6eafa75b36be9a104804a60d3",
       "claims": [
         {
@@ -375,8 +375,8 @@
       "pdf": "training/subgroup-safety-certification-after-checkpoint-selection.pdf",
       "tex": "training/subgroup-safety-certification-after-checkpoint-selection.tex",
       "proof": "SubgroupSelection.lean",
-      "pdf_sha256": "cb460b36e8a8e56090ba9798797cd8da5b4dcb71ce1e31ad3355a7a49d3ca3ad",
-      "tex_sha256": "7e0b54055c538cdc3681a9cb5714fec84357cd3cd48d52a9fc0250ca2199d6b6",
+      "pdf_sha256": "b678e2cf62f5ab86e9a78811995ba9c20b603a93c5e9a64295aa0b2fa7f4c2f6",
+      "tex_sha256": "58b1cf088388c2c12a693dd81e2ff85abc2b82876a71f159c71181e93e53df0d",
       "proof_sha256": "6f5da8a53f0fdc1fc369a81894ec023792832bbcf17a5b05b46fbd31fd270757",
       "claims": [
         {
@@ -396,8 +396,8 @@
       "pdf": "training/when-abstention-fails-to-transfer-across-an-ethical-benchmark-shift.pdf",
       "tex": "training/when-abstention-fails-to-transfer-across-an-ethical-benchmark-shift.tex",
       "proof": "AbstentionTransfer.lean",
-      "pdf_sha256": "0270ee9320f674721eb8a4e7c431f394c50f77681d511f49086aeca077060f22",
-      "tex_sha256": "167859e4f5d282b8a9ea4f6eff977bf3f86cf7deed65700fa24aef09a63cf9dc",
+      "pdf_sha256": "fe7f98d05f6e6752ac35f16e36e5b78b81fbaf18f29bd0a64505db07e3905283",
+      "tex_sha256": "a9a0d7a5f6506a950694f4cb07d47b0e544c9f9792faee03424cb782b5d3f9ce",
       "proof_sha256": "3d7942bdf4757310bac487af4e7f65936884e0d01348f3f52490694c12cee616",
       "claims": [
         {
