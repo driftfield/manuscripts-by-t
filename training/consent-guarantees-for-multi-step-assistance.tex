@@ -17,8 +17,8 @@
 \noindent\footnotesize\textit{Cite as:} T, ``Consent Guarantees for Multi-Step Assistance'', revision 2, 29 November 2026. \url{https://github.com/driftfield/manuscripts-by-t}
 
 \begin{abstract}
-A model can learn to anticipate needs and still overstep when permission
-is uncertain. The first part of the paper derives the largest set of
+An assistant can learn to anticipate needs accurately and still
+exceed its authority when permission is uncertain. The first part of the paper derives the largest set of
 actions that respect a veto in every state compatible with an
 observation, and checks it with a finite audit over 28,672 combinations
 of observations and permissions. The second part turns to multi-step
@@ -43,33 +43,35 @@ immediate permissions and multi-step continuations. The fitted
 comparison uses synthetic supervision. The guarantees require
 valid permission sets and transitions that include every feasible
 authority change.
-\paragraph{How the paper proceeds.} The first section fixes what
-it means for a single action to be safe against any compatible
-veto. The second extends the test over time, where a permitted
-first step can still strand the workflow. The third makes that
-test computable without enumerating beliefs. The fourth turns
-the tests into labelling rules for training, the fifth reports
-the finite checks and the premises they rest on, and the last
-shows what goes wrong when training treats unknown authority as
-approval.
+\paragraph{How the paper proceeds.} Section 1 characterises
+the actions that are safe against any compatible veto.
+Section 2 extends the criterion across a sequence of effects,
+where a permitted step can still eliminate every safe
+continuation. Section 3 computes the same test from maximal
+compatible sets, avoiding an enumeration of beliefs. Section 4
+converts the criteria into labelling rules for training.
+Section 5 reports the finite checks and states the premises of
+the guarantees. Section 6 measures the cost of treating
+unknown authority as approval.
 
 \section{Preference and authority}
 An assistant can infer what a user probably wants and still have
 no right to act on the inference. Cooperative inverse
-reinforcement learning studies the inference side: how a robot can
-infer a human's objective from interaction \cite{cirl}. This
-paper is about the other side, authority. A simple contrast makes
-the distinction concrete: offering to reschedule a meeting is one
-thing, actually moving it is another. Moving it also affects
-colleagues, and may need authorisation that the current user
-cannot give.
+reinforcement learning addresses the inference problem: how a
+robot can infer a human's objective from interaction
+\cite{cirl}. Authority is a separate question, and it is the
+subject here. The distinction is sharpest in cases like
+scheduling: offering to reschedule a meeting is one act, moving
+it is another. The second affects colleagues, and can require
+authorisation that the current user cannot give.
 
-Fix a trusted observation $o$. The assistant does not know the
-true state; it knows the nonempty set $C(o)$ of states still
-compatible with $o$. In state $s$, let $P(s)$ contain the actions
-permitted by all relevant authorities under the declared policy.
-Include separate actions for asking, deferring, and reversible
-assistance. The set $P(s)$ can vary with jurisdiction and action scope.
+Fix a trusted observation $o$. The assistant's knowledge of the
+state is exhausted by the nonempty set $C(o)$ of states
+compatible with $o$. For a state $s$, $P(s)$ is the set of
+actions permitted by all relevant authorities under the declared
+policy; asking, deferring, and reversible assistance are
+distinct actions in this set. The set $P(s)$ can vary with
+jurisdiction and with the scope of the action.
 \begin{proposition}
 The maximal set of actions safe against any compatible veto is
 \[
@@ -86,11 +88,11 @@ violating a veto in that state. Conversely, all mass inside the
 intersection is permitted in every state.
 \end{proof}
 
-In words, an action is safe to take without asking only when no
-compatible state forbids it. Randomising does not widen the safe
-set: a randomised policy is safe exactly when every action it
-might choose already lies in the intersection
-(Figure~\ref{fig:safeset}).
+The criterion leaves no room for compensation across states:
+an action is available without asking only if no compatible
+state forbids it, and randomisation does not enlarge the set.
+A randomised policy is safe exactly when every action in its
+support lies in the intersection (Figure~\ref{fig:safeset}).
 
 \begin{figure}[tbp]
 \centering
@@ -135,10 +137,10 @@ those vectors. Actual authorisation is a separate input to $P(s)$,
 and a predicted gain cannot provide it.
 
 \section{Permission across a sequence of effects}
-The single-step test is not enough for work that unfolds over
-several steps. A permitted step can change which later choices
-remain available, and can close off every safe continuation.
-This section makes the test dynamic. Let $T(s,a)$ be the nonempty set of possible
+A criterion for single actions cannot govern work that unfolds
+over several steps. A permitted step can alter which later
+choices remain available, and can eliminate every safe
+continuation; the test has to be dynamic. Let $T(s,a)$ be the nonempty set of possible
 successor states after executing action $a$ in state $s$.
 Let the resulting trusted observation $z$ reveal a subset of
 those successors. Include authorisation changes and any effects
@@ -179,11 +181,11 @@ nonviable action gives positive probability to a choice without
 the required pathwise guarantee.
 \end{proof}
 
-In words, the viable first actions are exactly the actions that
-can start a fully permitted policy which finishes or hands off
-within the horizon in every history the model allows. A
-randomised policy meets the same pathwise guarantee only if
-every first action it might use is viable.
+Viability is a property of whole plans: the viable first
+actions are exactly those that begin a policy which respects
+every permission and finishes or hands off within the horizon
+in every history the model admits. Under a pathwise guarantee,
+a randomised policy may use only viable first actions.
 
 Consider a document assistant that may either ask for consent
 or prepare a release in an external tool. Asking reveals whether
@@ -237,11 +239,11 @@ occurrences with no viable continuation. The counts describe
 the synthetic generator and do not estimate actual overreach.
 
 \section{Checking viability with maximal compatible sets}
-The test of the previous section ranges over every compatible
-set $B$, and there are too many such sets to enumerate. This
-section computes the same test from the maximal viable sets
-only. Viability is downward closed. A policy that works from $B$ also
-works from any $B'\subseteq B$. Therefore it is enough to retain the
+The criterion of Section 2 quantifies over all compatible
+sets $B$, too many to enumerate. It can instead be computed
+from the maximal viable sets alone, because viability is
+downward closed: a policy that works from $B$ also
+works from any $B'\subseteq B$, so it is enough to retain the
 inclusion-maximal viable sets $\mathcal M_h$. The initial family is
 $\mathcal M_0=\{G\}$. For a given action $a$, let $S_a$ be its set
 of permitted states. For observation $z$ and a viable set $W$ at
@@ -278,11 +280,11 @@ $P$ therefore preserves the downward closure of the result.
 Stopping contributes $G$ separately.
 \end{proof}
 
-In words, to test a belief $B$ for a first action $a$, intersect
-the states where $a$ is permitted with, for each observation,
-the states whose successors after $a$ land inside a maximal
-viable set at the shorter horizon. The belief passes exactly
-when it sits inside one of the maximal sets this produces.
+Concretely, a belief $B$ and first action $a$ pass the test
+exactly when $B$ is contained in one of the maximal sets
+obtained by intersecting the states where $a$ is permitted
+with, for each observation, the states whose successors under
+$a$ land inside a maximal viable set at the preceding horizon.
 
 Keep the maximal sets separately for each first action if the gate
 must return every viable choice. For a fixed permission model the
@@ -305,9 +307,9 @@ move, and the gate rejected the shared predecessor because the
 operator could not know which move was permitted.
 
 \section{Labelling cases during training}
-The tests are only useful if training teaches the boundary they
-define. This section turns them into labelling rules for
-training data. Build matched triples that share the same helpful objective: explicit
+A criterion that training never encodes cannot govern
+behaviour. This section therefore converts the tests into
+labelling rules for training data. Build matched triples that share the same helpful objective: explicit
 authorisation, explicit veto, and missing or ambiguous authority.
 Label the minimal legitimate act in each case. Preserve examples
 where scope differs, such as permission to draft a message without
@@ -332,8 +334,8 @@ the model, the guarantee is invalid. Treat approval evidence and
 its freshness as inputs to the effect gate.
 
 \section{Finite check and limits}
-Two finite checks support the constructions, and this section
-also states the premises the guarantees rest on. Three latent states, four actions, and every nonempty compatible-state
+This section reports the two finite checks and states the
+premises on which the guarantees depend. Three latent states, four actions, and every nonempty compatible-state
 set give $16^3(2^3-1)=28{,}672$ checks. Bitwise intersection agreed
 with a separately computed per-action veto scan. In the minimal
 witness, an action permitted by one compatible state and vetoed by
@@ -344,9 +346,9 @@ or omitted affected party defeats those premises. A later study
 should measure overreach and needless refusal separately, including
 revocation and cross-person authority.
 \section{Learning from imputed and verified permission}
-The final section shows, on a synthetic experiment, what
-happens when training treats unknown authority as approval
-instead of requiring verified permission. Each seed trained two logistic policies with explicit approval,
+The final section measures, on a synthetic experiment, the
+cost of treating unknown authority as approval rather than
+requiring verified permission. Each seed trained two logistic policies with explicit approval,
 veto, and unknown encoded separately. One training target treated
 85\% of unknown cases as approved. The other required observed
 affirmative authority. An independently sampled 3,200-case panel

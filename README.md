@@ -1,4 +1,6 @@
-![Manuscripts by T](banner.png)
+![Manuscripts by T](banner.gif)
+
+*The banner is animated; the same animation at full quality is [banner.mp4](banner.mp4). A still version is [banner.png](banner.png).*
 
 # Manuscripts by T
 
